@@ -35,6 +35,7 @@ const state = {
     result: null,
     costUsd: DEFAULT_COST_USD,
     modelTitle: "FLUX.2 Klein 4B",
+    modelUsable: true,
     modelNote: "",
     signin: null, // { controller, verificationUriComplete }
     lastPendingId: null,
@@ -192,13 +193,21 @@ function render() {
     const generateButton = $("generate-btn");
     generateButton.textContent = state.busy ? "Draping…" : `Try it on · ${cost}`;
     generateButton.disabled =
-        state.busy || !hasProduct || !hasPerson || !signedIn();
+        state.busy ||
+        !hasProduct ||
+        !hasPerson ||
+        !signedIn() ||
+        !state.modelUsable;
     $("retry-btn").textContent = `Try again · ${cost}`;
+    $("retry-btn").disabled = !state.modelUsable;
 
     const hint = $("generate-hint");
     if (state.busy) {
         hint.textContent =
             "Pollinations is editing the photo. Usually 5–20 seconds.";
+    } else if (!state.modelUsable) {
+        hint.textContent =
+            "The live catalog lists this model as unavailable. Try-on is paused.";
     } else if (!signedIn()) {
         hint.textContent = "Sign in with Pollinations to try it on.";
     } else if (!hasProduct) {
@@ -275,30 +284,40 @@ async function applyPending(pending) {
     if (!pending || typeof pending !== "object") return;
     if (pending.id && pending.id === state.lastPendingId) return;
     state.lastPendingId = pending.id || null;
+    // A newer pick wins if two arrive while the first is still decoding.
+    const seq = (state.pendingSeq = (state.pendingSeq || 0) + 1);
     const stored = await chrome.storage.session.get(STORE.pending);
     if (stored[STORE.pending]) {
         await chrome.storage.session.remove(STORE.pending);
     }
     try {
+        if (pending.kind === "notice" && pending.message) {
+            if (seq !== state.pendingSeq) return;
+            showNotice(pending.message, "warn");
+            render();
+            return;
+        }
+        let nextProduct = null;
         if (pending.kind === "dataUrl" && typeof pending.dataUrl === "string") {
-            state.product = await urlToDataUrl(pending.dataUrl);
-            clearError();
-            showNotice("Product photo picked from the page.");
+            nextProduct = await urlToDataUrl(pending.dataUrl);
         } else if (
             pending.kind === "crop" &&
             typeof pending.screenshot === "string"
         ) {
-            state.product = await cropViewportShot(
+            nextProduct = await cropViewportShot(
                 pending.screenshot,
                 pending.rect,
                 pending.viewport,
             );
+        }
+        if (seq !== state.pendingSeq) return;
+        if (nextProduct) {
+            state.product = nextProduct;
             clearError();
             showNotice("Product photo picked from the page.");
-        } else if (pending.kind === "notice" && pending.message) {
-            showNotice(pending.message, "warn");
         }
     } catch (error) {
+        if (seq !== state.pendingSeq) return;
         showNotice(
             error?.message ||
                 "Could not use that image. Upload the product photo instead.",
@@ -416,6 +435,7 @@ async function beginSignIn() {
 
 async function generateTryOn() {
     if (state.busy) return;
+    if (!state.modelUsable) return;
     if (!signedIn()) {
         if (state.token) {
             await clearToken();
@@ -465,14 +485,17 @@ async function loadModelInfo() {
     try {
         const info = await fetchModelInfo();
         if (isModelUsable(info)) {
+            state.modelUsable = true;
             state.costUsd = info.costUsd ?? DEFAULT_COST_USD;
             state.modelTitle = info.title || state.modelTitle;
             state.modelNote = "";
         } else {
+            state.modelUsable = false;
             state.modelNote =
-                "The live catalog currently lists this model differently. Price shown is the bundled estimate.";
+                "The live Pollinations catalog currently lists this model as paid-only or unavailable, so try-on is paused. Try again later.";
         }
     } catch {
+        state.modelUsable = true;
         state.modelNote = "Live price check failed. Showing the bundled estimate.";
     }
     render();

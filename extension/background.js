@@ -97,22 +97,33 @@ async function captureImageFromTab(tabId, srcUrl, frameId) {
         target,
         func: (url) => {
             const images = Array.from(document.images);
-            let img = images.find(
-                (el) => el.currentSrc === url || el.src === url,
+            const matches = images.filter(
+                (el) =>
+                    el.currentSrc === url ||
+                    el.src === url ||
+                    (el.getAttribute("src") || "") === url,
             );
-            if (!img) {
-                img = images.find(
-                    (el) => (el.getAttribute("src") || "") === url,
-                );
-            }
-            if (!img) return null;
-            const rect = img.getBoundingClientRect();
-            if (rect.width < 2 || rect.height < 2) return null;
-            const inView =
-                rect.bottom > 0 &&
-                rect.right > 0 &&
-                rect.top < innerHeight &&
-                rect.left < innerWidth;
+            const sized = matches
+                .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+                .filter(({ rect }) => rect.width >= 2 && rect.height >= 2);
+            const visible = sized.filter(
+                ({ rect }) =>
+                    rect.bottom > 0 &&
+                    rect.right > 0 &&
+                    rect.top < innerHeight &&
+                    rect.left < innerWidth,
+            );
+            const pool = visible.length ? visible : sized;
+            if (!pool.length) return null;
+            // Prefer the largest matching image: pages often reuse the same URL
+            // for hidden preloads or small thumbnails before the main photo.
+            const picked = pool.sort(
+                (a, b) =>
+                    b.rect.width * b.rect.height - a.rect.width * a.rect.height,
+            )[0];
+            const img = picked.el;
+            const rect = picked.rect;
+            const inView = visible.length > 0;
             const cropPayload = {
                 kind: "crop",
                 rect: {

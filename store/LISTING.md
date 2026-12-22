@@ -42,7 +42,7 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 > 4. Not quite right? “Try again” uses a fresh seed for a new take. “Save image” downloads the result.
 >
 > SIGN IN AND COST
-> Sign in with Pollinations Pay. No API key is ever pasted or stored. You approve a short-lived key on Pollinations’ own consent screen, with the budget and expiry you choose, and every try-on is billed to your own Pollinations balance. One try-on costs $0.005 (flat price, read live from the Pollinations catalog). The default model is not paid-only, so the standard flow works on Quest credit. The price is shown on the button before you spend.
+> Sign in with Pollinations Pay. You never paste a key; Drape keeps only the scoped key Pollinations issues, in this browser session. You approve it on Pollinations’ own consent screen, with the budget and expiry you choose, and every try-on is billed to your own Pollinations balance. One try-on costs $0.005 (flat price, read live from the Pollinations catalog). The default model is not paid-only, so the standard flow works on Quest credit. The price is shown on the button before you spend.
 >
 > PRIVACY
 > Drape reads only the product image you pick. It has no access to the rest of the page, no analytics and no backend. Photos leave your browser only when you press “Try it on”, and only to Pollinations.

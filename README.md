@@ -16,7 +16,7 @@ Drape is a free Chromium extension (Manifest V3) that turns a product photo on a
 
 1. **Pick the piece.** On a shop page, right-click a product image and choose **“Try this image on with Drape”**. If a shop protects its images, choose **“Pick a product image to try on with Drape”** from the page menu to highlight and click an image, or upload a photo in Drape.
 2. **Add yourself.** Upload one clear, front-facing photo (JPG, PNG or WebP) and optionally add a note: colour, size, occasion.
-3. **Sign in with Pollinations Pay.** No API key is ever pasted, asked for or stored. The extension uses the device flow that Pollinations documents for extensions; the web demo uses the OAuth authorization-code flow with PKCE.
+3. **Sign in with Pollinations Pay.** You never paste or create an API key; Drape keeps only the scoped key Pollinations Pay issues, in session storage. The extension uses the device flow that Pollinations documents for extensions; the web demo uses the OAuth authorization-code flow with PKCE.
 4. **Try it on.** One request to Pollinations image editing returns one image. Retry uses a fresh seed for a new take; save downloads the result.
 
 The complete default path runs on **Quest credit**: Drape uses only a model whose live catalog entry has `paid_only: false`. Paid-only models are not used.
@@ -116,7 +116,7 @@ npm run check     # build + npm test
 npm run test:live # live Pollinations catalog, device-code and OAuth checks, $0.00 spent
 ```
 
-- `tests/pollinations.test.mjs` — request building, cost parsing, error mapping (400/401/402/403/413/422/429/5xx, network, empty image, malformed base64), retry-after, device flow (pending, slow_down, access_denied, expired, abort), OAuth PKCE, state checks, device-flow prompts, image sizing/cropping helpers.
+- `tests/pollinations.test.mjs` — request building, cost parsing, error mapping (400/401/402/403/413/422/429/5xx, network, empty image, malformed base64), retry-after, device flow (pending, slow_down, access_denied, expired, abort), OAuth PKCE, state checks, device-flow prompts, and the `fitDimensions` helper (the DOM crop helper is covered by the browser check).
 - `tests/manifest.test.mjs` — MV3 manifest, least-privilege permissions, CSP, icon sizes, no inline scripts or remote code, no secrets or keys, storage rules, zip contents, live page contents, badge, screenshot dimensions, store package.
 - `tests/live.test.mjs` — real requests to Pollinations with no key: model metadata, catalog listing, device-code issuance, pending device poll, OAuth authorize page, OAuth discovery. It never generates an image.
 - During development the extension was also loaded unpacked in Chromium (Playwright) and driven with mocked Pollinations endpoints: device flow dialog and polling, uploads, pending hand-off, crop fallback, generate/retry/save, 429 with retry countdown, 422 refusal and recovery, reload persistence, Remove my photo and Disconnect. The web demo was checked the same way on desktop (1600×900) and mobile (390×844) including 401/402/422/429/empty-image handling and the OAuth redirect round trip.

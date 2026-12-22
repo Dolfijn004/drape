@@ -36,6 +36,7 @@ const state = {
     result: null,
     costUsd: DEFAULT_COST_USD,
     modelTitle: "FLUX.2 Klein 4B",
+    modelUsable: true,
     modelNote: "",
     noticeTimer: null,
 };
@@ -180,13 +181,21 @@ function render() {
     const generateButton = $("generate-btn");
     generateButton.textContent = state.busy ? "Draping…" : `Try it on · ${cost}`;
     generateButton.disabled =
-        state.busy || !hasProduct || !hasPerson || !signedIn();
+        state.busy ||
+        !hasProduct ||
+        !hasPerson ||
+        !signedIn() ||
+        !state.modelUsable;
     $("retry-btn").textContent = `Try again · ${cost}`;
+    $("retry-btn").disabled = !state.modelUsable;
 
     const hint = $("generate-hint");
     if (state.busy) {
         hint.textContent =
             "Pollinations is editing the photo. Usually 5–20 seconds.";
+    } else if (!state.modelUsable) {
+        hint.textContent =
+            "The live catalog lists this model as unavailable. Try-on is paused.";
     } else if (!signedIn()) {
         hint.textContent = "Sign in with Pollinations to try it on.";
     } else if (!hasProduct) {
@@ -283,7 +292,7 @@ function restoreDraft() {
     if (typeof draft.product === "string") state.product = draft.product;
     if (typeof draft.person === "string") state.person = draft.person;
     if (typeof draft.wish === "string") {
-        state.wish = draft.wish.slice(0, 180);
+        state.wish = draft.wish.slice(0, 160);
         $("wish-input").value = state.wish;
     }
 }
@@ -369,6 +378,7 @@ async function loadSamples() {
 
 async function generateTryOn() {
     if (state.busy) return;
+    if (!state.modelUsable) return;
     if (!signedIn()) {
         if (state.token) {
             clearToken();
@@ -418,14 +428,17 @@ async function loadModelInfo() {
     try {
         const info = await fetchModelInfo();
         if (isModelUsable(info)) {
+            state.modelUsable = true;
             state.costUsd = info.costUsd ?? DEFAULT_COST_USD;
             state.modelTitle = info.title || state.modelTitle;
             state.modelNote = "";
         } else {
+            state.modelUsable = false;
             state.modelNote =
-                "The live catalog currently lists this model differently. Price shown is the bundled estimate.";
+                "The live Pollinations catalog currently lists this model as paid-only or unavailable, so try-on is paused. Try again later.";
         }
     } catch {
+        state.modelUsable = true;
         state.modelNote = "Live price check failed. Showing the bundled estimate.";
     }
     render();

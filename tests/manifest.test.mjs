@@ -216,7 +216,6 @@ test("live site shows the demo, install steps, download and credit", () => {
         "docs/samples/person.jpg",
         "docs/samples/product.jpg",
         "docs/samples/result.jpg",
-        "docs/samples/person.jpg",
     ]) {
         assert.ok(existsSync(path.join(root, rel)), rel);
     }
