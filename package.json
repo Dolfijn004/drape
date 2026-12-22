@@ -1,0 +1,14 @@
+{
+  "name": "drape",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Drape — try it on before you buy. A Chromium extension and web demo built on Pollinations image editing.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:live": "node tests/live.test.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs && node --test tests/*.test.mjs"
+  }
+}

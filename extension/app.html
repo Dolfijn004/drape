@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drape — Try it on before you buy</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="https://dolfijn004.github.io/drape/" target="_blank" rel="noopener">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Drape</span>
+        <span class="brand-tag">fitting room</span>
+      </a>
+      <div class="topbar-right">
+        <span id="account-chip" class="chip" data-state="signed-out">Not signed in</span>
+        <button id="account-btn" class="btn btn-ghost btn-small" type="button">Sign in</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">A fitting room in your browser</p>
+      <h1>Try it on <em>before</em> you buy.</h1>
+      <p class="lede">Right-click a product photo on any shop page and pick <strong>“Try this image on with Drape”</strong>. Add one photo of yourself, and see how the piece wears on you.</p>
+    </section>
+
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <main class="studio">
+      <section class="panel form-panel" aria-label="Your try-on inputs">
+        <div class="pieces">
+        <section class="piece" aria-label="The piece">
+        <div class="panel-head">
+          <span class="step-no">01</span>
+          <h2>The piece</h2>
+        </div>
+        <div class="slot" id="product-slot" data-empty="true">
+          <img id="product-preview" alt="Product preview" hidden>
+          <div class="slot-empty" id="product-empty">
+            <svg class="slot-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p><strong>Right-click a product image</strong> on a shop page and pick “Try this image on with Drape” — or upload one here.</p>
+          </div>
+        </div>
+        <div class="slot-actions">
+          <span class="fine">JPG, PNG or WebP</span>
+          <label class="btn btn-ghost btn-small" for="product-file" id="product-upload-label">Upload product photo</label>
+          <input id="product-file" type="file" accept="image/*" hidden>
+        </div>
+
+        </section>
+        <section class="piece" aria-label="Your photo">
+        <div class="panel-head">
+          <span class="step-no">02</span>
+          <h2>You</h2>
+        </div>
+        <div class="slot slot-person" id="person-slot" data-empty="true">
+          <img id="person-preview" alt="Your photo preview" hidden>
+          <div class="slot-empty" id="person-empty">
+            <svg class="slot-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="11" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M7.5 26c.8-4.6 4.2-7.2 8.5-7.2s7.7 2.6 8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <p><strong>Add one clear photo of yourself.</strong> Front-facing, good light, one person. Stays on this device.</p>
+          </div>
+        </div>
+        <div class="slot-actions">
+          <span class="fine" id="person-local-note">Stored only on this device</span>
+          <span class="slot-actions-right">
+            <button id="person-remove-btn" class="btn btn-ghost btn-small" type="button" hidden>Remove my photo</button>
+            <label class="btn btn-ghost btn-small" for="person-file" id="person-upload-label">Upload your photo</label>
+          </span>
+          <input id="person-file" type="file" accept="image/*" hidden>
+        </div>
+        </section>
+        </div>
+
+        <div class="wish-field">
+          <label for="wish-input" class="field-label">A note for the fitting room <span class="optional">optional</span></label>
+          <input id="wish-input" type="text" maxlength="160" autocomplete="off" placeholder="e.g. navy blue, size M, for a summer wedding">
+        </div>
+
+        <div id="signin-card" class="signin-card">
+          <div>
+            <p class="signin-title">Sign in with Pollinations</p>
+            <p class="fine">Approve a short-lived key in Pollinations and spend from your own balance. Drape never asks for or stores an API key.</p>
+          </div>
+          <button id="signin-card-btn" class="btn btn-primary btn-small" type="button">Sign in with Pollinations</button>
+        </div>
+
+        <div class="ticket">
+          <div class="cost-row">
+            <span class="cost-label">Try-on estimate</span>
+            <strong id="cost-label" class="cost-value">$0.005</strong>
+          </div>
+          <p class="fine" id="model-note">FLUX.2 Klein 4B · standard model, works with Quest credit · flat price from the live Pollinations catalog</p>
+          <button id="generate-btn" class="btn btn-primary btn-wide" type="button" disabled>Try it on · $0.005</button>
+          <p class="fine" id="generate-hint">Add the product and your photo to start.</p>
+        </div>
+      </section>
+
+      <section class="panel result-panel" aria-label="Your try-on result">
+        <div class="panel-head">
+          <span class="step-no">03</span>
+          <h2>The lookbook</h2>
+        </div>
+        <div class="result-frame" id="result-frame" data-state="empty" aria-live="polite">
+          <div class="result-empty" id="result-empty">
+            <svg class="result-icon" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <p class="result-empty-title">Your try-on lands here.</p>
+            <span class="fine">The piece plus your photo. Usually 5–20 seconds.</span>
+          </div>
+          <div class="result-loading" id="result-loading" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p class="result-empty-title">Putting it on…</p>
+            <span class="fine">Pollinations is editing the photo. Usually 5–20 seconds.</span>
+          </div>
+          <img id="result-img" alt="Your try-on result" hidden>
+        </div>
+
+        <div id="error-box" class="alert" role="alert" hidden>
+          <p id="error-text"></p>
+          <div id="error-actions" class="alert-actions"></div>
+        </div>
+
+        <div class="result-actions" id="result-actions" hidden>
+          <button id="retry-btn" class="btn btn-primary" type="button">Try again · $0.005</button>
+          <button id="save-btn" class="btn btn-ghost" type="button">Save image</button>
+        </div>
+        <p class="fine result-fine" id="result-fine">Retry uses a fresh seed, so you get a new take. Each try-on is one image from your Pollinations balance.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Drape sends only the photos you choose to <a href="https://gen.pollinations.ai" target="_blank" rel="noopener">Pollinations</a> when you press <strong>Try it on</strong>. It reads no page content.</p>
+      <p><a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">Made with pollinations.ai</a> · <a href="https://dolfijn004.github.io/drape/#privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://github.com/Dolfijn004/drape" target="_blank" rel="noopener">Source</a></p>
+    </footer>
+  </div>
+
+  <dialog id="signin-dialog" class="dialog" aria-labelledby="signin-title">
+    <div class="dialog-body">
+      <p class="eyebrow">Pollinations Pay</p>
+      <h2 id="signin-title">Approve Drape in Pollinations</h2>
+      <p class="dialog-copy">Drape gets a short-lived key that spends from your own balance, within the budget you approve. The key never enters Drape.</p>
+      <div class="code-box">
+        <span class="code-label">Your device code</span>
+        <strong id="device-code">····-····</strong>
+      </div>
+      <ol class="dialog-steps">
+        <li>Open the Pollinations approval page.</li>
+        <li>Sign in and check the budget and expiry.</li>
+        <li>Approve access. This window continues on its own.</li>
+      </ol>
+      <div class="dialog-actions">
+        <button id="approve-btn" class="btn btn-primary" type="button" disabled>Open Pollinations</button>
+        <button id="cancel-signin-btn" class="btn btn-ghost" type="button">Cancel</button>
+      </div>
+      <p id="signin-status" class="fine" role="status">Starting sign-in…</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

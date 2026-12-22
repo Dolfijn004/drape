@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drape — Try it on before you buy</title>
+  <meta name="description" content="A free Chromium extension that turns any product photo on a shop page into a virtual try-on on your own photo, powered by Pollinations image editing.">
+  <meta name="theme-color" content="#f3ede2">
+  <meta property="og:title" content="Drape — Try it on before you buy">
+  <meta property="og:description" content="Right-click any product photo and see it on you. A Chromium extension and web demo built on Pollinations image editing and Pollinations Pay.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dolfijn004.github.io/drape/">
+  <meta property="og:image" content="https://dolfijn004.github.io/drape/screenshot.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/fraunces-roman.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body id="top">
+  <header class="site-header">
+    <div class="wrap site-header-inner">
+      <a class="brand" href="#top" aria-label="Drape home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">Drape</span>
+        <span class="brand-tag">fitting room</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#demo">Live demo</a>
+        <a href="#how">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#signin">Sign-in &amp; cost</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/Dolfijn004/drape" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <a class="btn btn-primary btn-small header-cta" href="drape-extension.zip" download>Download .zip</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A fitting room in your browser · Manifest V3</p>
+        <h1 id="hero-title">Try it on <em>before</em> you buy.</h1>
+        <p class="hero-lede">Right-click a product photo on any shop page and see it on your own photo. Drape is a free Chromium extension powered by Pollinations image editing. Sign in with Pollinations and pay from your own balance — about <strong>$0.005 per try-on</strong>, on Quest credit.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="drape-extension.zip" download>Download for Chromium <span class="btn-note">.zip · v1.0.0</span></a>
+          <a class="btn btn-ghost" href="#demo">Try the web demo ↓</a>
+        </div>
+        <ul class="hero-meta" aria-label="Highlights">
+          <li>Chrome · Edge · Brave · Arc</li>
+          <li>No API key to install</li>
+          <li>Pollinations is the only backend</li>
+        </ul>
+      </div>
+      <figure class="hero-art">
+        <div class="art-frame">
+          <img src="samples/result.jpg" alt="Sample try-on: a shopper wearing the terracotta linen overshirt from the product photo" width="900" height="900">
+          <span class="art-stamp" aria-hidden="true">Fitting room<br>in your<br>browser</span>
+          <span class="art-index" aria-hidden="true">Fig. 01 — on you</span>
+        </div>
+        <figcaption>
+          <span class="tag-chip"><img src="samples/product.jpg" alt="" width="40" height="40"> The piece</span>
+          <span class="arrow" aria-hidden="true">→</span>
+          <span class="tag-chip"><img src="samples/person.jpg" alt="" width="40" height="40"> You</span>
+          <span class="arrow" aria-hidden="true">→</span>
+          <span class="tag-chip tag-chip-accent">On you</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <div class="band" aria-hidden="true">
+      <div class="wrap band-inner">
+        <span>Pollinations image editing</span>
+        <span>Pollinations Pay sign-in</span>
+        <span>Your balance, your budget</span>
+        <span>One flat price per try-on</span>
+        <span>No backend · no API keys</span>
+      </div>
+    </div>
+
+    <section id="demo" class="section wrap" aria-labelledby="demo-title">
+      <div class="section-head">
+        <p class="eyebrow">Live demo</p>
+        <h2 id="demo-title">The whole fitting room, right here.</h2>
+        <p>Same Pollinations request as the extension, no install needed. Load the two sample photos or add your own, then sign in with Pollinations when you are ready to generate.</p>
+      </div>
+      <div class="window">
+        <div class="window-bar" aria-hidden="true">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span class="window-url">drape · fitting room · web demo</span>
+          <span class="window-tag">same flow as the extension</span>
+        </div>
+        <div class="window-body">
+          <div class="demo-top">
+            <span class="brand">
+              <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="brand-name">Drape</span>
+              <span class="brand-tag">web demo</span>
+            </span>
+            <div class="topbar-right">
+              <span id="account-chip" class="chip" data-state="signed-out">Not signed in</span>
+              <button id="account-btn" class="btn btn-ghost btn-small" type="button">Sign in</button>
+            </div>
+          </div>
+          <div id="notice" class="notice" role="status" hidden></div>
+          <div class="studio">
+            <section class="panel form-panel" aria-label="Demo try-on inputs">
+              <div class="pieces">
+              <section class="piece" aria-label="The piece">
+              <div class="panel-head">
+                <span class="step-no">01</span>
+                <h2>The piece</h2>
+              </div>
+              <div class="slot" id="product-slot" data-empty="true">
+                <img id="product-preview" alt="Product preview" hidden>
+                <div class="slot-empty" id="product-empty">
+                  <svg class="slot-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <p><strong>Upload a product photo</strong> — or load the bundled samples. In the extension, right-click any product image on a shop page instead.</p>
+                </div>
+              </div>
+              <div class="slot-actions">
+                <button id="sample-btn" class="btn btn-ghost btn-small" type="button">Use sample photos</button>
+                <label class="btn btn-ghost btn-small" for="product-file" id="product-upload-label">Upload product photo</label>
+                <input id="product-file" type="file" accept="image/*" hidden>
+              </div>
+
+              </section>
+              <section class="piece" aria-label="Your photo">
+              <div class="panel-head">
+                <span class="step-no">02</span>
+                <h2>You</h2>
+              </div>
+              <div class="slot slot-person" id="person-slot" data-empty="true">
+                <img id="person-preview" alt="Your photo preview" hidden>
+                <div class="slot-empty" id="person-empty">
+                  <svg class="slot-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="11" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M7.5 26c.8-4.6 4.2-7.2 8.5-7.2s7.7 2.6 8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <p><strong>Add one clear photo of yourself.</strong> Front-facing, good light, one person. Stays in this tab.</p>
+                </div>
+              </div>
+              <div class="slot-actions">
+                <span class="fine" id="person-local-note">Kept in this tab only</span>
+                <span class="slot-actions-right">
+                  <button id="person-remove-btn" class="btn btn-ghost btn-small" type="button" hidden>Remove my photo</button>
+                  <label class="btn btn-ghost btn-small" for="person-file" id="person-upload-label">Upload your photo</label>
+                  <input id="person-file" type="file" accept="image/*" hidden>
+                </span>
+              </div>
+              </section>
+              </div>
+
+              <div class="wish-field">
+                <label for="wish-input" class="field-label">A note for the fitting room <span class="optional">optional</span></label>
+                <input id="wish-input" type="text" maxlength="160" autocomplete="off" placeholder="e.g. navy blue, size M, for a summer wedding">
+              </div>
+
+              <div id="signin-card" class="signin-card">
+                <div>
+                  <p class="signin-title">Sign in with Pollinations</p>
+                  <p class="fine">Approve a short-lived key in Pollinations and spend from your own balance. The demo uses the OAuth code flow with PKCE. No API key is ever pasted here.</p>
+                </div>
+                <button id="signin-card-btn" class="btn btn-primary btn-small" type="button">Sign in with Pollinations</button>
+              </div>
+
+              <div class="ticket">
+                <div class="cost-row">
+                  <span class="cost-label">Try-on estimate</span>
+                  <strong id="cost-label" class="cost-value">$0.005</strong>
+                </div>
+                <p class="fine" id="model-note">FLUX.2 Klein 4B · standard model (not paid-only) · works with Quest credit · flat price from the live Pollinations catalog</p>
+                <button id="generate-btn" class="btn btn-primary btn-wide" type="button" disabled>Try it on · $0.005</button>
+                <p class="fine" id="generate-hint">Add the product and your photo to start.</p>
+              </div>
+            </section>
+
+            <section class="panel result-panel" aria-label="Demo try-on result">
+              <div class="panel-head">
+                <span class="step-no">03</span>
+                <h2>The lookbook</h2>
+              </div>
+              <div class="result-frame" id="result-frame" data-state="empty" aria-live="polite">
+                <div class="result-empty" id="result-empty">
+                  <svg class="result-icon" viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <p class="result-empty-title">Your try-on lands here.</p>
+                  <span class="fine">The piece plus your photo. Usually 5–20 seconds.</span>
+                </div>
+                <div class="result-loading" id="result-loading" hidden>
+                  <span class="spinner" aria-hidden="true"></span>
+                  <p class="result-empty-title">Putting it on…</p>
+                  <span class="fine">Pollinations is editing the photo. Usually 5–20 seconds.</span>
+                </div>
+                <img id="result-img" alt="Your try-on result" hidden>
+              </div>
+              <div id="error-box" class="alert" role="alert" hidden>
+                <p id="error-text"></p>
+                <div id="error-actions" class="alert-actions" hidden></div>
+              </div>
+              <div class="result-actions" id="result-actions" hidden>
+                <button id="retry-btn" class="btn btn-primary" type="button">Try again · $0.005</button>
+                <button id="save-btn" class="btn btn-ghost" type="button">Save image</button>
+              </div>
+              <p class="fine result-fine" id="result-fine" hidden>Retry uses a fresh seed, so you get a new take. Each try-on is one image from your Pollinations balance.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+      <p class="demo-note">Your browser sends the photos to Pollinations only when you press <strong>Try it on</strong>. The extension does the same with the shop image you picked. <a href="#privacy">What leaves your browser?</a></p>
+    </section>
+
+    <section id="how" class="section wrap" aria-labelledby="how-title">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">From product page to fitting room in one click.</h2>
+        <p>Drape is a Manifest V3 Chromium extension with no backend. It asks for the smallest permissions that can do the job: <code>contextMenus</code>, <code>activeTab</code>, <code>scripting</code> and <code>storage</code>.</p>
+      </div>
+      <ol class="steps">
+        <li class="step-card">
+          <span class="step-num">01</span>
+          <h3>Pick the piece</h3>
+          <p>On any shop page, right-click the product image and choose <strong>“Try this image on with Drape”</strong>. Or right-click the page and choose <strong>“Pick a product image to try on with Drape”</strong> to highlight and click an image. You can also upload a photo.</p>
+          <p class="step-foot">Only the image you pick is read.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">02</span>
+          <h3>Add yourself</h3>
+          <p>Upload one clear, front-facing photo in good light. It is resized in your browser, stored on this device only, and can be removed with one button. Add an optional note: colour, size, occasion.</p>
+          <p class="step-foot">Photos are re-encoded in your browser, which strips EXIF and GPS.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">03</span>
+          <h3>See it on you</h3>
+          <p>Press <strong>Try it on</strong>. Drape sends the two photos and your note to Pollinations image editing. The result lands in your lookbook: retry with a fresh seed for a new take, or save the image.</p>
+          <p class="step-foot">One request, one image, one flat price.</p>
+        </li>
+      </ol>
+      <div class="xray">
+        <div class="xray-copy">
+          <p class="eyebrow">What leaves your browser</p>
+          <h3>One request to Pollinations. Nothing else.</h3>
+          <p>When you press Try it on, the extension sends a single <code>POST https://gen.pollinations.ai/v1/images/edits</code> with the model <code>black-forest-labs/flux.2-klein-4b</code>, the two chosen photos and your note, authorised with your user-approved key.</p>
+          <p>There is no Drape server, no analytics and no page scraping. Pollinations is the only backend.</p>
+        </div>
+        <pre class="xray-code" aria-label="Request outline"><code>POST https://gen.pollinations.ai/v1/images/edits
+Authorization: Bearer &lt;your approved key&gt;
+
+{
+  "model": "black-forest-labs/flux.2-klein-4b",
+  "image": [{ "image_url": "product photo" },
+            { "image_url": "your photo" }],
+  "prompt": "virtual try-on … your note",
+  "size": "1024x1024",
+  "seed": 123456789,
+  "response_format": "b64_json"
+}</code></pre>
+      </div>
+    </section>
+
+    <section id="install" class="section wrap" aria-labelledby="install-title">
+      <div class="section-head">
+        <p class="eyebrow">Install</p>
+        <h2 id="install-title">Load unpacked in Chrome, Edge, Brave or Arc.</h2>
+        <p>Drape is not in a browser store yet. The download below is the complete build — the same files as the public source repository.</p>
+      </div>
+      <div class="install-grid">
+        <ol class="install-steps">
+          <li>
+            <span class="install-no">1</span>
+            <div>
+              <h3>Download and unzip</h3>
+              <p>Get <a href="drape-extension.zip" download>drape-extension.zip</a> (v1.0.0) and unzip it. You get a folder named <code>drape-extension</code> with <code>manifest.json</code> inside.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">2</span>
+            <div>
+              <h3>Open the extensions page</h3>
+              <p>Go to <code>chrome://extensions</code> (or <code>edge://extensions</code>, <code>brave://extensions</code>).</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">3</span>
+            <div>
+              <h3>Turn on Developer mode</h3>
+              <p>Flip the <strong>Developer mode</strong> switch in the top-right corner of the page.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">4</span>
+            <div>
+              <h3>Click “Load unpacked”</h3>
+              <p>Choose the unzipped <code>drape-extension</code> folder. Drape opens its fitting room and is ready in your toolbar — pin it for easy access.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">5</span>
+            <div>
+              <h3>Try something on</h3>
+              <p>Open a shop page and right-click a product image → <strong>“Try this image on with Drape”</strong>. If a shop protects its images, use <strong>“Pick a product image to try on with Drape”</strong> from the page’s right-click menu, or upload the photo. Then add your photo, sign in with Pollinations, and press Try it on.</p>
+            </div>
+          </li>
+        </ol>
+        <aside class="install-card">
+          <p class="eyebrow">The download</p>
+          <h3>drape-extension.zip <span class="version">v1.0.0</span></h3>
+          <ul class="file-list">
+            <li><span>Manifest</span><span>V3 · Chrome 112+</span></li>
+            <li><span>Permissions</span><span>contextMenus · activeTab · scripting · storage</span></li>
+            <li><span>Host access</span><span>gen.pollinations.ai · enter.pollinations.ai</span></li>
+            <li><span>Backend</span><span>Pollinations only</span></li>
+            <li><span>Price</span><span id="landing-cost">$0.005</span> per try-on</li>
+          </ul>
+          <a class="btn btn-primary btn-wide" href="drape-extension.zip" download>Download drape-extension.zip</a>
+          <p class="fine">No API key or Pollinations account is needed to install. You sign in when you are ready to try something on. Updates: replace the folder, then press Reload on the extensions page.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="signin" class="section wrap" aria-labelledby="signin-title">
+      <div class="section-head">
+        <p class="eyebrow">Sign-in &amp; cost</p>
+        <h2 id="signin-title">Your Pollinations account pays. No keys change hands.</h2>
+        <p>Both the extension and the web demo use Pollinations Pay: you approve a short-lived key on your own balance, with the budget and expiry you choose on the consent screen.</p>
+      </div>
+      <div class="split">
+        <article class="info-card">
+          <p class="eyebrow">In the extension</p>
+          <h3>Device flow</h3>
+          <p>Pollinations Pay only allows <code>https://</code> and loopback redirects, so a <code>chrome-extension://</code> callback cannot be used. The official path for extensions is the device flow:</p>
+          <ol class="mini-steps">
+            <li>Press <strong>Sign in with Pollinations</strong>. Drape requests a device code from <code>enter.pollinations.ai/api/device/code</code>.</li>
+            <li>Open the approval page, check the budget and expiry, and approve. Sign in with GitHub if asked.</li>
+            <li>The extension tab polls <code>/api/device/token</code> and receives a scoped key. It lives only in <code>chrome.storage.session</code> and disappears when the browser closes.</li>
+          </ol>
+          <p class="fine">Revoke the key any time at <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a>.</p>
+        </article>
+        <article class="info-card">
+          <p class="eyebrow">In the web demo</p>
+          <h3>OAuth code flow with PKCE</h3>
+          <p>The demo above signs in with Pollinations Pay’s OAuth authorization-code flow. It redirects to <code>enter.pollinations.ai/authorize</code> with a PKCE challenge and returns to this page with a one-time code, which the browser exchanges for a scoped key.</p>
+          <p>No client secret and no App Key are required. The key is kept in <code>sessionStorage</code> for this tab only; nothing is written to <code>localStorage</code>.</p>
+          <p class="fine">Drape never asks you to paste an API key or create an App Key.</p>
+        </article>
+      </div>
+      <div class="cost-banner">
+        <div>
+          <p class="eyebrow">The price</p>
+          <p class="cost-big"><strong>$0.005</strong> <span>per try-on</span></p>
+          <p>Flat rate for <code>black-forest-labs/flux.2-klein-4b</code>, read live from the <a href="https://gen.pollinations.ai/v1/models/black-forest-labs/flux.2-klein-4b" target="_blank" rel="noopener">model catalog</a>. It is a standard model, <strong>not paid-only</strong>, so the default flow runs on Quest credit. Paid-only models are not used.</p>
+        </div>
+        <div class="cost-points">
+          <p><span class="tick">✓</span> The price shows before every try-on and retry.</p>
+          <p><span class="tick">✓</span> You set the spending budget on the Pollinations consent screen.</p>
+          <p><span class="tick">✓</span> Final billing appears in your Pollinations dashboard.</p>
+          <p><span class="tick">✓</span> If the balance or key budget cannot cover it, Drape says so and nothing is generated.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy" class="section wrap" aria-labelledby="privacy-title">
+      <div class="section-head">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-title">Only what you choose leaves your browser.</h2>
+      </div>
+      <div class="privacy-grid">
+        <div class="privacy-cards">
+          <article class="privacy-card">
+            <h3>What Drape reads</h3>
+            <p>Only the image you pick with the right-click menu or the picker. Drape has no full-page host access and never reads the rest of the page.</p>
+          </article>
+          <article class="privacy-card">
+            <h3>What Drape stores</h3>
+            <p>Your own photo is saved in the extension’s local storage so you do not have to upload it again, plus your optional note. <strong>Remove my photo</strong> deletes it. The sign-in key lives only in session storage. No analytics, cookies or accounts.</p>
+          </article>
+          <article class="privacy-card">
+            <h3>What goes to Pollinations</h3>
+            <p>When you press <strong>Try it on</strong>, the two resized photos and your note go to <code>gen.pollinations.ai/v1/images/edits</code>. Pollinations stores inline inputs over 1 MiB at an unlisted URL for about two days, as described in their docs. Nothing is sent before you press the button.</p>
+          </article>
+          <article class="privacy-card">
+            <h3>What happens at sign-in</h3>
+            <p>Approval happens on <code>enter.pollinations.ai</code>. Drape never sees your GitHub password, and the key is limited to the models, budget and expiry you approve.</p>
+          </article>
+        </div>
+        <div class="faq">
+          <h3 class="faq-title">Questions</h3>
+          <details open>
+            <summary>Why does the extension use the device flow?</summary>
+            <p>Pollinations Pay accepts only <code>https://</code> and loopback redirect URIs, so a browser extension cannot be an OAuth callback. The device flow is Pollinations’ documented route for extensions: show a code, approve in a tab, poll for the scoped key.</p>
+          </details>
+          <details>
+            <summary>Does the default flow really work on Quest credit?</summary>
+            <p>Yes. Drape uses <code>black-forest-labs/flux.2-klein-4b</code> for every try-on. The live catalog lists it with <code>paid_only: false</code>, image input and <code>/v1/images/edits</code> support. The price is a flat <code>$0.005</code> per image; the extension and demo fetch that price from the catalog on load.</p>
+          </details>
+          <details>
+            <summary>Why is it not in a browser store yet?</summary>
+            <p>Store publishing needs a developer account: the Chrome Web Store charges a one-time $5 registration fee and Microsoft Edge Add-ons is free but still needs a Partner Center account and certification. The listing copy, promo assets and zip are prepared in the repository’s <code>store/</code> folder; publication is a manual step.</p>
+          </details>
+          <details>
+            <summary>What if a shop blocks the image picker or the image cannot be copied?</summary>
+            <p>Some pages, such as browser settings pages or image-protected shops, do not allow extensions to read pixels. Drape says so and asks you to upload the product photo instead. Everything else works the same.</p>
+          </details>
+          <details>
+            <summary>Can the result be saved?</summary>
+            <p>Yes. Press <strong>Save image</strong> under the result to download the PNG or JPEG the model returned. Results are otherwise kept in memory only.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Back to top">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 4.5a3.2 3.2 0 1 1 3.2 3.2c-1.8.2-3.2 1.4-3.2 3.1v1.4M16 12.2 3.8 22.6c-1 .9-.4 2.4 1 2.4h22.4c1.4 0 2-1.5 1-2.4L16 12.2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">Drape</span>
+        </a>
+        <p>A fitting room in your browser. Built for the Pollinations community quest <a href="https://github.com/pollinations/pollinations/issues/23943" target="_blank" rel="noopener">#23943</a>.</p>
+        <a class="footer-badge" href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">
+          <img src="assets/badge-made-with.svg" alt="Made with pollinations.ai" width="174" height="20">
+        </a>
+      </div>
+      <div class="footer-links">
+        <div>
+          <p class="footer-head">Drape</p>
+          <a href="#demo">Live demo</a>
+          <a href="#install">Install</a>
+          <a href="drape-extension.zip" download>Download .zip</a>
+          <a href="https://github.com/Dolfijn004/drape" target="_blank" rel="noopener">Source on GitHub</a>
+        </div>
+        <div>
+          <p class="footer-head">Pollinations</p>
+          <a href="https://pollinations.ai" target="_blank" rel="noopener">pollinations.ai</a>
+          <a href="https://gen.pollinations.ai/models" target="_blank" rel="noopener">Model catalog</a>
+          <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">Manage keys</a>
+          <a href="https://github.com/pollinations/pollinations/blob/main/BRING_YOUR_OWN_POLLEN.md" target="_blank" rel="noopener">Pollinations Pay</a>
+        </div>
+      </div>
+    </div>
+    <div class="wrap footer-base">
+      <span>© 2026 Drape · MIT license</span>
+      <span>No backend. Only Pollinations.</span>
+    </div>
+  </footer>
+
+  <noscript>
+    <p class="wrap">Drape’s live demo needs JavaScript. You can still download the extension zip and read the install steps above.</p>
+  </noscript>
+  <script type="module" src="app/demo.js"></script>
+</body>
+</html>
