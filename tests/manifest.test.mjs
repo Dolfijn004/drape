@@ -218,8 +218,10 @@ test("extension JS uses one browser/chrome API shim, so both engines work", () =
 test("Firefox build is an event page with a gecko id; Chromium zip stays MV3", () => {
     const chromiumZip = path.join(root, "docs", "drape-extension.zip");
     const firefoxZip = path.join(root, "docs", "drape-extension-firefox.zip");
+    const firefoxAmoZip = path.join(root, "docs", "drape-extension-firefox-amo.zip");
     assert.ok(existsSync(chromiumZip), "run npm run build first");
     assert.ok(existsSync(firefoxZip), "run npm run build first");
+    assert.ok(existsSync(firefoxAmoZip), "run npm run build first");
 
     const chromiumManifest = JSON.parse(
         execFileSync("unzip", ["-p", chromiumZip, "drape-extension/manifest.json"], {
@@ -274,9 +276,18 @@ test("Firefox build is an event page with a gecko id; Chromium zip stays MV3", (
         firefoxManifest.browser_specific_settings.gecko.id,
         /^[\w.+-]+@[\w.-]+$/,
     );
-    assert.match(
-        firefoxManifest.browser_specific_settings.gecko.strict_min_version,
-        /^\d+(\.\d+)*$/,
+    const gecko = firefoxManifest.browser_specific_settings.gecko;
+    assert.match(gecko.strict_min_version, /^\d+(\.\d+)*$/);
+    // Firefox 140 is the first version with built-in data collection consent.
+    assert.ok(Number(gecko.strict_min_version) >= 140, gecko.strict_min_version);
+    assert.deepEqual(
+        [...gecko.data_collection_permissions.required].sort(),
+        ["personallyIdentifyingInfo", "websiteContent"],
+    );
+    assert.ok(
+        Number(firefoxManifest.browser_specific_settings.gecko_android.strict_min_version) >=
+            142,
+        "gecko_android needs Firefox 142+ for data collection consent",
     );
     for (const key of [
         "name",
@@ -292,6 +303,27 @@ test("Firefox build is an event page with a gecko id; Chromium zip stays MV3", (
     assert.ok(
         statSync(firefoxZip).size < 2 * 1024 * 1024,
         "Firefox zip should stay small",
+    );
+
+    // The AMO upload is the same Firefox build with the manifest at the root.
+    const amoEntries = execFileSync("unzip", ["-Z1", firefoxAmoZip], {
+        encoding: "utf8",
+    })
+        .trim()
+        .split("\n")
+        .filter(Boolean);
+    assert.deepEqual(amoEntries, entries);
+    assert.deepEqual(
+        JSON.parse(
+            execFileSync("unzip", ["-p", firefoxAmoZip, "manifest.json"], {
+                encoding: "utf8",
+            }),
+        ),
+        firefoxManifest,
+    );
+    assert.ok(
+        statSync(firefoxAmoZip).size < 2 * 1024 * 1024,
+        "AMO zip should stay small",
     );
 });
 
@@ -363,6 +395,8 @@ test("README has the mandatory badge, live URL, model and install steps", () => 
     assert.match(readme, /black-forest-labs\/flux\.2-klein-4b/);
     assert.match(readme, /Load unpacked/);
     assert.match(readme, /drape-extension-firefox\.zip/);
+    assert.match(readme, /drape-extension-firefox-amo\.zip/);
+    assert.match(readme, /data_collection_permissions/);
     assert.match(readme, /about:debugging/);
     assert.match(readme, /23943/);
     assert.ok(existsSync(path.join(root, "docs/screenshot.png")));
@@ -399,5 +433,7 @@ test("store listing package is prepared without claiming publication", () => {
     const listing = text("store/LISTING.md");
     assert.match(listing, /Chrome Web Store/);
     assert.match(listing, /Microsoft Edge Add-ons/);
+    assert.match(listing, /drape-extension-firefox-amo\.zip/);
+    assert.match(listing, /data_collection_permissions/);
     assert.match(listing, /not (yet )?published|not published/i);
 });

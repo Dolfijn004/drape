@@ -8,6 +8,7 @@ Drape is a free extension (Manifest V3) for Chromium and Firefox that turns a pr
 - **Source:** <https://github.com/Dolfijn004/drape>
 - **Chromium zip (Chrome, Edge, Brave, Arc):** [`docs/drape-extension.zip`](docs/drape-extension.zip) (v1.0.0, load unpacked)
 - **Firefox zip:** [`docs/drape-extension-firefox.zip`](docs/drape-extension-firefox.zip) (v1.0.0, manifest at zip root, load as temporary add-on)
+- **Firefox AMO submission zip:** [`docs/drape-extension-firefox-amo.zip`](docs/drape-extension-firefox-amo.zip) (v1.0.0, same Firefox build, ready to upload to addons.mozilla.org)
 - **Model:** `black-forest-labs/flux.2-klein-4b` via `POST https://gen.pollinations.ai/v1/images/edits`
 - **Built for:** Pollinations community quest [#23943](https://github.com/pollinations/pollinations/issues/23943)
 
@@ -41,7 +42,7 @@ Drape is not in a browser store yet. Both zips are complete builds from the same
 3. Click **Load Temporary Add-on…** and choose the downloaded `drape-extension-firefox.zip` itself (or `manifest.json` inside the unzipped folder). Drape opens its fitting room and is ready in the toolbar.
 4. On a shop page, right-click a product image and choose **“Try this image on with Drape”**. Add your photo, sign in with Pollinations, press **Try it on**.
 
-Firefox removes a temporary add-on when it closes. Load it again after a restart. Drape is not listed on addons.mozilla.org (AMO) and has no signed XPI yet; a permanent Firefox install needs AMO signing or a Developer Edition / Nightly profile with `xpinstall.signatures.required` turned off.
+Firefox removes a temporary add-on when it closes. Load it again after a restart. Drape is not listed on addons.mozilla.org (AMO) yet and has no signed XPI; a permanent Firefox install needs AMO signing or a Developer Edition / Nightly profile with `xpinstall.signatures.required` turned off. The Firefox build needs Firefox 140 or newer. To submit to AMO, upload [`drape-extension-firefox-amo.zip`](docs/drape-extension-firefox-amo.zip); the listing copy and steps are in [`store/LISTING.md`](store/LISTING.md).
 
 No build step is needed to install. To try the same flow without installing, use the [web demo](https://dolfijn004.github.io/drape/#demo).
 
@@ -50,7 +51,7 @@ No build step is needed to install. To try the same flow without installing, use
 | Part | Choice |
 | --- | --- |
 | Extension | Manifest V3, plain ES modules, no bundler, no remote code |
-| One codebase, two builds | `extension/` is shared; Chromium uses `manifest.json` (service worker), Firefox overlays `extension/manifest.firefox.json` (event page, gecko id, Firefox 128+) |
+| One codebase, two builds | `extension/` is shared; Chromium uses `manifest.json` (service worker), Firefox overlays `extension/manifest.firefox.json` (event page, gecko id, Firefox 140+, data collection permissions) |
 | API access | `const api = globalThis.browser ?? globalThis.chrome` so the same promise-based calls run in both browsers |
 | Permissions | `contextMenus`, `activeTab`, `scripting`, `storage` |
 | Host access | `https://gen.pollinations.ai/*` and `https://enter.pollinations.ai/*` only |
@@ -118,6 +119,7 @@ Every generation and every retry is one image. If your balance or key budget is 
   - Local storage (`storage.local`) → `drape.personPhoto` (your resized photo, so you do not upload it twice). **Remove my photo** deletes it.
 - **Never** writes tokens to `localStorage`. The web demo keeps its token and a temporary draft only in `sessionStorage`; the draft is removed as soon as the page restores it after sign-in.
 - **No** analytics, ads, telemetry or third parties. Pollinations is the only backend.
+- **Firefox data collection permissions** (`browser_specific_settings.gecko.data_collection_permissions`): `required: ["personallyIdentifyingInfo", "websiteContent"]`. Your photo and the picked product image leave the browser only for the try-on request to Pollinations; the optional note is part of that request. Drape declares no other categories.
 
 Full text: [PRIVACY.md](PRIVACY.md).
 
@@ -125,7 +127,7 @@ Full text: [PRIVACY.md](PRIVACY.md).
 
 ```sh
 npm test          # unit + packaging + manifest (Chromium + Firefox) + README/store checks (no network)
-npm run build     # sync docs/app modules; build docs/drape-extension.zip and docs/drape-extension-firefox.zip
+npm run build     # sync docs/app modules; build docs/drape-extension.zip, docs/drape-extension-firefox.zip and docs/drape-extension-firefox-amo.zip
 npm run check     # build + npm test
 npm run test:live # live Pollinations catalog, device-code and OAuth checks, $0.00 spent
 ```
@@ -134,7 +136,7 @@ npm run test:live # live Pollinations catalog, device-code and OAuth checks, $0.
 - `tests/manifest.test.mjs` — MV3 manifest, least-privilege permissions, CSP, icon sizes, no inline scripts or remote code, no secrets or keys, storage rules, both zip contents (Chromium service worker and Firefox event page + gecko id), the `browser`/`chrome` API shim, live page contents, badge, screenshot dimensions, store package.
 - `tests/live.test.mjs` — real requests to Pollinations with no key: model metadata, catalog listing, device-code issuance, pending device poll, OAuth authorize page, OAuth discovery. It never generates an image.
 - During development the extension was also loaded unpacked in Chromium (Playwright) and driven with mocked Pollinations endpoints: device flow dialog and polling, uploads, pending hand-off, crop fallback, generate/retry/save, 429 with retry countdown, 422 refusal and recovery, reload persistence, Remove my photo and Disconnect. The web demo was checked the same way on desktop (1600×900) and mobile (390×844) including 401/402/422/429/empty-image handling and the OAuth redirect round trip.
-- Firefox build: `addons-linter` reports **0 errors** and 1 warning (`data_collection_permissions` is required only for new AMO submissions; Drape is not submitted to AMO). The zip was installed as a temporary add-on in real Firefox ESR 153 (headless, Selenium with WebDriver BiDi): the background event page opened the app tab on install, `tabs.getCurrent`, `storage.session`/`storage.local`, the live model fetch from the extension origin, uploads and reload persistence, background-to-app pending hand-off, the device-flow dialog with cancel, and **Remove my photo** all passed (20/20 checks).
+- Firefox build: `addons-linter` reports **0 errors, 0 warnings and 0 notices** for both `docs/drape-extension-firefox.zip` and `docs/drape-extension-firefox-amo.zip` (including the data collection permissions and the Firefox 140 / Android 142 minimum versions). The zip was installed as a temporary add-on in real Firefox ESR 153 (headless, Selenium with WebDriver BiDi): the background event page opened the app tab on install, `tabs.getCurrent`, `storage.session`/`storage.local`, the live model fetch from the extension origin, uploads and reload persistence, background-to-app pending hand-off, the device-flow dialog with cancel, and **Remove my photo** all passed (20/20 checks).
 
 **Not tested locally:** a real signed-in try-on against Pollinations because no Pollinations key or account was available; native context-menu clicks, the in-page picker click and `captureVisibleTab` because a real menu gesture cannot be driven in headless browsers; and Firefox's temporary add-on over a full browser restart. These are manual checks listed below.
 
@@ -142,20 +144,22 @@ npm run test:live # live Pollinations catalog, device-code and OAuth checks, $0.
 
 Drape is **not published** in any browser store. The complete listing package is prepared in [`store/`](store/):
 
+- Firefox AMO: upload [`docs/drape-extension-firefox-amo.zip`](docs/drape-extension-firefox-amo.zip); listing text, data collection answers, screenshot and reviewer notes are in `store/LISTING.md`. Not submitted yet.
+
 - `store/LISTING.md` — listing copy, permissions justifications, data disclosures, submission steps
 - `store/screenshot-1280x800.png` — store screenshot
 - `store/promo-440x280.png` — small promo tile
 - `store/icon-128.png` — store icon
 - `store/PRIVACY.md` — privacy policy copy
 
-Publishing needs a developer account: the Chrome Web Store charges a one-time $5 registration fee, and Microsoft Edge Add-ons is free but needs a Partner Center account and certification. Both are manual steps for the account owner.
+Publishing needs a developer account: the Chrome Web Store charges a one-time $5 registration fee, Microsoft Edge Add-ons is free but needs a Partner Center account and certification, and AMO (addons.mozilla.org) is free with a Mozilla account. All are manual steps for the account owner.
 
 ## Manual checks for a real account
 
 1. Load the extension (Chromium: **Load unpacked**; Firefox: **Load Temporary Add-on…** on `about:debugging#/runtime/this-firefox`), click **Sign in with Pollinations**, approve on `enter.pollinations.ai/device`, choose a small budget, and confirm the chip changes to **Signed in**.
 2. On a shop page, right-click a product image → **Try this image on with Drape**, add your photo and press **Try it on** once. Expected spend: **$0.005**. Confirm the result appears in **The lookbook** and that **Try again** gives a different take.
 3. Optional: try the page picker from the page’s right-click menu and **Save image**.
-4. Store publication (optional): register a Chrome Web Store developer account ($5 one-time) or a Microsoft Partner Center account (free), then upload `docs/drape-extension.zip` with the copy and assets from `store/`. Firefox AMO submission is not prepared and not done.
+4. Store publication (optional): register a Chrome Web Store developer account ($5 one-time) or a Microsoft Partner Center account (free), then upload `docs/drape-extension.zip` with the copy and assets from `store/`. For Firefox, sign in to AMO and upload `docs/drape-extension-firefox-amo.zip`; use the AMO section in `store/LISTING.md`. AMO submission is not done yet.
 
 ## Repository layout
 
@@ -164,7 +168,7 @@ extension/            Shared extension sources (manifest.json, manifest.firefox.
 docs/                 GitHub Pages site: landing page, web demo, both zip downloads, screenshot, samples, assets
 store/                Prepared store listing, screenshot, promo tile, icon, privacy policy
 tests/                Unit, packaging and live checks (node --test)
-scripts/build.mjs     Syncs shared modules into docs/app and builds docs/drape-extension.zip + docs/drape-extension-firefox.zip
+scripts/build.mjs     Syncs shared modules into docs/app and builds docs/drape-extension.zip, docs/drape-extension-firefox.zip and docs/drape-extension-firefox-amo.zip
 PRIVACY.md            Privacy policy
 ```
 

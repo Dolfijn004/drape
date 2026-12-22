@@ -1,18 +1,20 @@
 # Drape — store listing package (prepared, not published)
 
-**Status:** Drape is **not published** in any browser store. Everything needed for submission is in this folder and in `docs/drape-extension.zip` (Chromium). A Firefox build is prepared in `docs/drape-extension-firefox.zip`; it is not submitted to AMO and Jason loads it as a temporary add-on. Publication and any account registration or fee are manual steps for the account owner.
+**Status:** Drape is **not published** in any browser store. Everything needed for submission is in this folder and in `docs/drape-extension.zip` (Chromium) and `docs/drape-extension-firefox-amo.zip` (Firefox, AMO-ready). Neither build has been submitted yet. Publication and any account registration or fee are manual steps for the account owner.
 
 | Store | Cost | Account | State |
 | --- | --- | --- | --- |
 | Chrome Web Store | One-time $5 developer registration fee | Google account + developer verification | Prepared, not submitted |
 | Microsoft Edge Add-ons | Free | Microsoft Partner Center account + certification | Prepared, not submitted |
+| Firefox AMO (addons.mozilla.org) | Free | Mozilla account | AMO-ready package, not submitted |
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `../docs/drape-extension.zip` | Upload package for Chrome / Edge (Manifest V3, service worker, load unpacked) |
-| `../docs/drape-extension-firefox.zip` | Firefox package (Manifest V3, event page, gecko id, load via `about:debugging`); not submitted to AMO |
+| `../docs/drape-extension-firefox.zip` | Firefox package (Manifest V3, event page, gecko id, load via `about:debugging`) |
+| `../docs/drape-extension-firefox-amo.zip` | Firefox package for AMO upload (same build, manifest at zip root, data collection permissions declared); not submitted |
 | `screenshot-1280x800.png` | Store screenshot (1280×800, derived from `docs/screenshot.png`) |
 | `promo-440x280.png` | Small promo tile (440×280) |
 | `icon-128.png` | Store icon (128×128) |
@@ -28,7 +30,7 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 **Short description (≤132 characters):**
 > See any product photo on you before you buy. A virtual fitting room powered by Pollinations. No API keys.
 
-**Category:** Shopping (Chrome Web Store / Microsoft Edge Add-ons; choose the closest shopping or lifestyle category if the store differs).
+**Category:** Shopping (Chrome Web Store / Microsoft Edge Add-ons; on AMO choose **Shopping** and, if a second category is required, **Appearance** or **Fashion**).
 
 **Language:** English
 
@@ -79,6 +81,54 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 - **Storage:** the shopper’s photo in local storage until removed; the session key in session storage; results in memory only.
 - **Certification:** the listing should declare that data is not sold, not used for purposes unrelated to the single purpose, and not used for creditworthiness.
 
+## Firefox AMO submission (prepared, not submitted)
+
+**Upload file:** `docs/drape-extension-firefox-amo.zip` (manifest at the zip root, v1.0.0). `addons-linter` reports 0 errors, 0 warnings and 0 notices.
+
+**Manifest data collection answers** (`browser_specific_settings.gecko.data_collection_permissions`):
+
+| AMO data type | Manifest value | Why |
+| --- | --- | --- |
+| Website content | `websiteContent` | The product image you pick on a shop page is sent to Pollinations image editing for the try-on. |
+| Personally identifying information | `personallyIdentifyingInfo` | Your own photo (and optional note) are sent to Pollinations image editing for the try-on. |
+
+Required: `personallyIdentifyingInfo`, `websiteContent`. Optional: none. Drape declares no other data types: no browsing activity, no cookies, no analytics, no authentication information (you sign in on Pollinations and Drape only keeps the scoped key Pollinations issues in session storage), no financial or payment information, no location, no technical and interaction data.
+
+**AMO listing fields:**
+
+- **Name:** Drape — Try it on before you buy
+- **Summary (≤250 characters):** See any product photo on you before you buy. A virtual fitting room powered by Pollinations. No API keys.
+- **Description:** use the detailed description above.
+- **Screenshots:** upload `store/screenshot-1280x800.png` (1280×800, Mozilla's recommended size).
+- **Icon:** the package already contains 16–128 px icons; `store/icon-128.png` is the same 128 px icon.
+- **Category:** Shopping.
+- **Homepage:** https://dolfijn004.github.io/drape/
+- **Support site / email:** https://github.com/Dolfijn004/drape/issues
+- **Privacy policy:** check “This add-on has a privacy policy” and use https://dolfijn004.github.io/drape/#privacy (full text in `PRIVACY.md`).
+- **License:** MIT (source in https://github.com/Dolfijn004/drape).
+- **Payment / purchases:** no paid features of Drape itself; try-ons use the user's own Pollinations balance ($0.005 per image, shown before spending). Disclose this in the reviewer notes.
+- **Source code submission:** **No**. The package is plain, unminified JavaScript and CSS with no bundler, transpiler or generated code; the source is the add-on itself. The repository is public at https://github.com/Dolfijn004/drape.
+- **Remote code:** No. All code and fonts are in the package; CSP is `script-src 'self'; object-src 'self'`. The extension calls only `https://gen.pollinations.ai/*` and `https://enter.pollinations.ai/*`.
+- **Minimum Firefox:** 140 (desktop) / 142 (Android) for built-in data collection consent; gecko id `drape@dolfijn004.github.io`.
+
+**Notes for reviewers (copy-paste):**
+
+> Drape is a virtual try-on extension. Right-click a product image on a shop page (or use the page picker / upload) and press “Try it on”. It sends the picked product image, the user's own photo and an optional note to Pollinations image editing (`POST https://gen.pollinations.ai/v1/images/edits`, model `black-forest-labs/flux.2-klein-4b`) and shows the result.
+>
+> Sign-in uses Pollinations Pay's device flow on `enter.pollinations.ai`; no test account is built in and no API key is required to install. The sign-in flow can be tested without spending: click “Sign in with Pollinations” to see the device code dialog, then cancel. A real try-on costs $0.005 on the user's own Pollinations balance; reviewers do not need to run a paid try-on to inspect the code.
+>
+> Data sent: only the two chosen photos and the optional note, and only when the user presses “Try it on”. The photo is kept in local extension storage until the user presses “Remove my photo”; the scoped Pollinations key is kept in session storage. No analytics, no backend, no remote code. Source: https://github.com/Dolfijn004/drape
+
+**Submission steps (manual):**
+
+1. Sign in at https://addons.mozilla.org/developers/ with a Mozilla account.
+2. Choose **Submit a New Add-on** → **On this site** (listed on AMO).
+3. Upload `docs/drape-extension-firefox-amo.zip`. The validator should show no errors or warnings.
+4. Choose **No** for source code submission (the add-on is unminified source).
+5. On “Describe Add-on”, paste the name, summary and description, upload `store/screenshot-1280x800.png`, pick the category, support URL and privacy policy URL.
+6. Add the reviewer notes above and state the Pollinations sign-in / cost behaviour.
+7. Submit for review. AMO review is manual; publish after approval if the listing is not auto-published.
+
 ## Submission steps (manual)
 
 ### Chrome Web Store
@@ -95,3 +145,7 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 2. Create a new extension submission and upload `docs/drape-extension.zip`.
 3. Paste the listing text, upload the assets and add the privacy policy URL.
 4. Submit for certification. Once certified, publish manually.
+
+### Firefox AMO
+
+See the **Firefox AMO submission** section above: upload `docs/drape-extension-firefox-amo.zip`.

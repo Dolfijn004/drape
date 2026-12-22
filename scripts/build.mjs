@@ -1,8 +1,9 @@
 // Drape build: validate the Chromium manifest, derive the Firefox manifest
 // from the same sources, sync the shared modules used by the web demo, and
 // package both extensions:
-//   docs/drape-extension.zip          Chromium (service worker)
-//   docs/drape-extension-firefox.zip  Firefox (event page, gecko id)
+//   docs/drape-extension.zip               Chromium (service worker)
+//   docs/drape-extension-firefox.zip       Firefox (event page, gecko id)
+//   docs/drape-extension-firefox-amo.zip   Firefox AMO submission copy (same build)
 // Zero npm dependencies; needs `zip` and `unzip`.
 
 import { execFileSync } from "node:child_process";
@@ -56,6 +57,16 @@ if (
 }
 if (!firefoxManifest.browser_specific_settings?.gecko?.id) {
     fail("Firefox manifest needs browser_specific_settings.gecko.id");
+}
+if (
+    !Array.isArray(
+        firefoxManifest.browser_specific_settings.gecko
+            .data_collection_permissions?.required,
+    ) ||
+    firefoxManifest.browser_specific_settings.gecko.data_collection_permissions
+        .required.length === 0
+) {
+    fail("Firefox manifest needs data_collection_permissions.required");
 }
 
 const referenced = [
@@ -146,8 +157,13 @@ const chromiumZip = zipBuild("drape-extension", buildDir, true);
 
 stageBuild(path.join(buildDir, "firefox"), firefoxManifest);
 const firefoxZip = zipBuild("drape-extension-firefox", path.join(buildDir, "firefox"), false);
+const firefoxAmoZip = zipBuild(
+    "drape-extension-firefox-amo",
+    path.join(buildDir, "firefox"),
+    false,
+);
 rmSync(buildDir, { recursive: true, force: true });
 
 console.log(
-    `Built ${chromiumZip} and ${firefoxZip}, and synced docs/app modules.`,
+    `Built ${chromiumZip}, ${firefoxZip} and ${firefoxAmoZip}, and synced docs/app modules.`,
 );
