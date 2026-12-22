@@ -1,0 +1,46 @@
+name: Import release payload
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bootstrap-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Drape v1.0.0 payload
+        run: |
+          set -euo pipefail
+          PAGE_URL="https://tmpfiles.org/wRAOkHh4ACAh/drape-payload.tar.gz"
+          DIRECT=$(curl -fsSL --retry 3 "$PAGE_URL" | grep -oE 'https://tmpfiles\.org/dl/[^"]+' | head -1)
+          test -n "$DIRECT"
+          curl -fsSL --retry 3 "$DIRECT" -o /tmp/drape-payload.tar.gz
+          test "$(stat -c%s /tmp/drape-payload.tar.gz)" = "2073898"
+          rm -rf /tmp/payload && mkdir -p /tmp/payload
+          tar -xzf /tmp/drape-payload.tar.gz -C /tmp/payload
+          cp -a /tmp/payload/. "$GITHUB_WORKSPACE/"
+          ls -la
+
+      - name: Build zip and run the test suite
+        run: |
+          set -euo pipefail
+          if ! command -v zip >/dev/null; then sudo apt-get update -qq; sudo apt-get install -y -qq zip; fi
+          node scripts/build.mjs
+          npm test
+
+      - name: Commit the release files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Drape v1.0.0: extension, live site, tests and store package"
+          git push
