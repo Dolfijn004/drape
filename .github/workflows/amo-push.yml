@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: curl -fsSL https://tmpfiles.org/dl/waAbkYxs3XRE/drape-amo-payload.tar.gz -o /tmp/payload.tar.gz
+      - run: curl -fsSL https://tmpfiles.org/dl/1797954164.2abf23b8008bd96a/waAbkYxs3XRE/drape-amo-payload.tar.gz -o /tmp/payload.tar.gz
       - run: tar -xzf /tmp/payload.tar.gz
       - run: node scripts/build.mjs && node --test tests/*.test.mjs
       - run: |
