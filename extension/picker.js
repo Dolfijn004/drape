@@ -6,6 +6,7 @@
 (() => {
     if (window.__drapePickerActive) return;
     window.__drapePickerActive = true;
+    const api = globalThis.browser ?? globalThis.chrome;
 
     const HINT = "Click a product image to try it on  ·  Esc to cancel";
     const box = document.createElement("div");
@@ -145,7 +146,9 @@
         const payload = extract(img);
         cleanup();
         try {
-            chrome.runtime.sendMessage({ type: "drape:picked", payload });
+            Promise.resolve(
+                api.runtime.sendMessage({ type: "drape:picked", payload }),
+            ).catch(() => {});
         } catch {
             // Extension was reloaded while picking; nothing to clean up.
         }

@@ -1,6 +1,10 @@
-// Drape — MV3 service worker.
+// Drape — MV3 background (service worker in Chromium, event page in Firefox).
 // Owns the context menus, captures only the image the shopper picked, and
 // opens the app tab. No page content is read or stored.
+
+// Firefox exposes promise-based `browser`; Chromium only has `chrome` (also
+// promise-based for the MV3 APIs used here).
+const api = globalThis.browser ?? globalThis.chrome;
 
 const APP_PAGE = "app.html";
 const MENU_IMAGE = "drape-image";
@@ -8,33 +12,32 @@ const MENU_PICK = "drape-pick";
 const PENDING_KEY = "pending";
 const APP_TAB_KEY = "appTabId";
 
-function registerMenus() {
-    chrome.contextMenus.removeAll(() => {
-        chrome.contextMenus.create({
-            id: MENU_IMAGE,
-            title: "Try this image on with Drape",
-            contexts: ["image"],
-        });
-        chrome.contextMenus.create({
-            id: MENU_PICK,
-            title: "Pick a product image to try on with Drape",
-            contexts: ["page"],
-        });
+async function registerMenus() {
+    await api.contextMenus.removeAll();
+    await api.contextMenus.create({
+        id: MENU_IMAGE,
+        title: "Try this image on with Drape",
+        contexts: ["image"],
+    });
+    await api.contextMenus.create({
+        id: MENU_PICK,
+        title: "Pick a product image to try on with Drape",
+        contexts: ["page"],
     });
 }
 
-chrome.runtime.onInstalled.addListener((details) => {
-    registerMenus();
+api.runtime.onInstalled.addListener((details) => {
+    registerMenus().catch(() => {});
     if (details.reason === "install") {
         openApp().catch(() => {});
     }
 });
 
-chrome.action.onClicked.addListener(() => {
+api.action.onClicked.addListener(() => {
     openApp().catch(() => {});
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+api.contextMenus.onClicked.addListener((info, tab) => {
     if (!tab || typeof tab.id !== "number") return;
     handleMenuClick(info, tab).catch(async () => {
         await setPending({
@@ -46,7 +49,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     });
 });
 
-chrome.runtime.onMessage.addListener((message, sender) => {
+api.runtime.onMessage.addListener((message, sender) => {
     if (!message || message.type !== "drape:picked") return;
     const tab = sender.tab;
     if (!tab || typeof tab.id !== "number") return;
@@ -72,7 +75,7 @@ async function handleMenuClick(info, tab) {
     }
     if (info.menuItemId === MENU_PICK) {
         try {
-            await chrome.scripting.executeScript({
+            await api.scripting.executeScript({
                 target: { tabId: tab.id },
                 files: ["picker.js"],
             });
@@ -89,11 +92,11 @@ async function handleMenuClick(info, tab) {
 
 // Runs inside the shop tab (activeTab). Only looks at the image the shopper
 // picked. If the browser blocks canvas access (cross-origin image), it returns
-// the image's on-screen rectangle so the service worker can crop a screenshot.
+// the image's on-screen rectangle so the background can crop a screenshot.
 async function captureImageFromTab(tabId, srcUrl, frameId) {
     const target = { tabId };
     if (typeof frameId === "number") target.frameIds = [frameId];
-    const [injection] = await chrome.scripting.executeScript({
+    const [injection] = await api.scripting.executeScript({
         target,
         func: (url) => {
             const images = Array.from(document.images);
@@ -173,7 +176,7 @@ async function finishCapture(payload, tab) {
     }
     if (payload.kind === "crop" && payload.rect && payload.viewport) {
         try {
-            const screenshot = await chrome.tabs.captureVisibleTab(
+            const screenshot = await api.tabs.captureVisibleTab(
                 tab.windowId,
                 { format: "jpeg", quality: 92 },
             );
@@ -202,29 +205,29 @@ async function finishCapture(payload, tab) {
 }
 
 async function setPending(pending) {
-    await chrome.storage.session.set({
+    await api.storage.session.set({
         [PENDING_KEY]: { ...pending, id: Date.now() + Math.random() },
     });
 }
 
 async function openApp() {
-    const url = chrome.runtime.getURL(APP_PAGE);
-    const stored = await chrome.storage.session.get(APP_TAB_KEY);
+    const url = api.runtime.getURL(APP_PAGE);
+    const stored = await api.storage.session.get(APP_TAB_KEY);
     const appTabId = stored[APP_TAB_KEY];
     if (Number.isInteger(appTabId)) {
         try {
-            const tab = await chrome.tabs.get(appTabId);
-            await chrome.tabs.update(appTabId, { active: true });
+            const tab = await api.tabs.get(appTabId);
+            await api.tabs.update(appTabId, { active: true });
             if (tab && typeof tab.windowId === "number") {
-                await chrome.windows.update(tab.windowId, { focused: true });
+                await api.windows.update(tab.windowId, { focused: true });
             }
             return;
         } catch {
             // The app tab was closed; fall through and open a new one.
         }
     }
-    const created = await chrome.tabs.create({ url });
+    const created = await api.tabs.create({ url });
     if (created && typeof created.id === "number") {
-        await chrome.storage.session.set({ [APP_TAB_KEY]: created.id });
+        await api.storage.session.set({ [APP_TAB_KEY]: created.id });
     }
 }

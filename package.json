@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Drape — try it on before you buy. A Chromium extension and web demo built on Pollinations image editing.",
+  "description": "Drape — try it on before you buy. A Chromium and Firefox extension and web demo built on Pollinations image editing.",
   "license": "MIT",
   "scripts": {
     "test": "node --test tests/*.test.mjs",

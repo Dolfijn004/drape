@@ -124,7 +124,7 @@ test("tokens stay out of localStorage and keys stay out of the code", () => {
         assert.ok(!source.includes("localStorage"), `${rel} must not use localStorage`);
     }
     const app = text("extension/app.js");
-    assert.match(app, /chrome\.storage\.session/);
+    assert.match(app, /api\.storage\.session/);
     assert.match(app, /"drape\.token"/);
     const demo = text("docs/app/demo.js");
     assert.match(demo, /sessionStorage/);
@@ -194,12 +194,119 @@ test("extension zip contains only the runtime files, at one top-level folder", (
     assert.ok(statSync(zipPath).size < 2 * 1024 * 1024, "zip should stay small");
 });
 
+test("extension JS uses one browser/chrome API shim, so both engines work", () => {
+    const stripComments = (source) =>
+        source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+    for (const rel of ["app.js", "background.js", "picker.js"]) {
+        const code = stripComments(text(`extension/${rel}`));
+        assert.match(
+            code,
+            /const api = globalThis\.browser \?\? globalThis\.chrome;/,
+            `${rel} must use the browser/chrome shim`,
+        );
+        assert.doesNotMatch(
+            code,
+            /\bchrome\s*\./,
+            `${rel} must call extension APIs through api.*`,
+        );
+    }
+    const bg = text("extension/background.js");
+    assert.doesNotMatch(bg, /removeAll\(\s*\(\)\s*=>/);
+    assert.match(bg, /await api\.contextMenus\.removeAll\(\)/);
+});
+
+test("Firefox build is an event page with a gecko id; Chromium zip stays MV3", () => {
+    const chromiumZip = path.join(root, "docs", "drape-extension.zip");
+    const firefoxZip = path.join(root, "docs", "drape-extension-firefox.zip");
+    assert.ok(existsSync(chromiumZip), "run npm run build first");
+    assert.ok(existsSync(firefoxZip), "run npm run build first");
+
+    const chromiumManifest = JSON.parse(
+        execFileSync("unzip", ["-p", chromiumZip, "drape-extension/manifest.json"], {
+            encoding: "utf8",
+        }),
+    );
+    assert.equal(chromiumManifest.background.service_worker, "background.js");
+    assert.ok(!("browser_specific_settings" in chromiumManifest));
+    assert.equal(chromiumManifest.minimum_chrome_version, "112");
+
+    const entries = execFileSync("unzip", ["-Z1", firefoxZip], {
+        encoding: "utf8",
+    })
+        .trim()
+        .split("\n")
+        .filter(Boolean);
+    // Firefox packages must have manifest.json at the zip root (AMO layout).
+    for (const entry of entries) {
+        assert.ok(!entry.startsWith("drape-extension-firefox/"), entry);
+    }
+    for (const required of [
+        "manifest.json",
+        "background.js",
+        "picker.js",
+        "app.html",
+        "app.js",
+        "app.css",
+        "lib/pollinations.js",
+        "lib/images.js",
+        "icons/icon128.png",
+        "fonts/fraunces-roman.woff2",
+    ]) {
+        assert.ok(entries.includes(required), `missing ${required}`);
+    }
+    const forbidden = entries.filter((entry) =>
+        /(^(tests|scripts|README|store|docs|\.git)|\/(test|spec)\b|\.map$)/i.test(
+            entry,
+        ),
+    );
+    assert.deepEqual(forbidden, []);
+
+    const firefoxManifest = JSON.parse(
+        execFileSync("unzip", ["-p", firefoxZip, "manifest.json"], {
+            encoding: "utf8",
+        }),
+    );
+    assert.equal(firefoxManifest.manifest_version, 3);
+    assert.deepEqual(firefoxManifest.background, { scripts: ["background.js"] });
+    assert.ok(!("service_worker" in firefoxManifest.background));
+    assert.ok(!("minimum_chrome_version" in firefoxManifest));
+    assert.match(
+        firefoxManifest.browser_specific_settings.gecko.id,
+        /^[\w.+-]+@[\w.-]+$/,
+    );
+    assert.match(
+        firefoxManifest.browser_specific_settings.gecko.strict_min_version,
+        /^\d+(\.\d+)*$/,
+    );
+    for (const key of [
+        "name",
+        "version",
+        "permissions",
+        "host_permissions",
+        "icons",
+        "action",
+        "content_security_policy",
+    ]) {
+        assert.deepEqual(firefoxManifest[key], manifest[key], key);
+    }
+    assert.ok(
+        statSync(firefoxZip).size < 2 * 1024 * 1024,
+        "Firefox zip should stay small",
+    );
+});
+
 test("live site shows the demo, install steps, download and credit", () => {
     const html = text("docs/index.html");
     assert.match(html, /<title>Drape — Try it on before you buy<\/title>/);
     assert.match(html, /href="drape-extension\.zip"[^>]*download|download[^>]*href="drape-extension\.zip"/);
+    assert.match(
+        html,
+        /href="drape-extension-firefox\.zip"[^>]*download|download[^>]*href="drape-extension-firefox\.zip"/,
+    );
     assert.match(html, /Load unpacked/);
     assert.match(html, /Developer mode/);
+    assert.match(html, /about:debugging/);
+    assert.match(html, /Firefox/);
     assert.match(html, /app\/demo\.js/);
     assert.match(
         html,
@@ -255,6 +362,8 @@ test("README has the mandatory badge, live URL, model and install steps", () => 
     assert.match(readme, /https:\/\/github\.com\/Dolfijn004\/drape/);
     assert.match(readme, /black-forest-labs\/flux\.2-klein-4b/);
     assert.match(readme, /Load unpacked/);
+    assert.match(readme, /drape-extension-firefox\.zip/);
+    assert.match(readme, /about:debugging/);
     assert.match(readme, /23943/);
     assert.ok(existsSync(path.join(root, "docs/screenshot.png")));
     assert.ok(existsSync(path.join(root, "PRIVACY.md")));

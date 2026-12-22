@@ -1,6 +1,6 @@
 # Drape — store listing package (prepared, not published)
 
-**Status:** Drape is **not published** in any browser store. Everything needed for submission is in this folder and in `docs/drape-extension.zip`. Publication and any account registration or fee are manual steps for the account owner.
+**Status:** Drape is **not published** in any browser store. Everything needed for submission is in this folder and in `docs/drape-extension.zip` (Chromium). A Firefox build is prepared in `docs/drape-extension-firefox.zip`; it is not submitted to AMO and Jason loads it as a temporary add-on. Publication and any account registration or fee are manual steps for the account owner.
 
 | Store | Cost | Account | State |
 | --- | --- | --- | --- |
@@ -11,7 +11,8 @@
 
 | File | Purpose |
 | --- | --- |
-| `../docs/drape-extension.zip` | Upload package (Manifest V3, load unpacked, ~189 kB) |
+| `../docs/drape-extension.zip` | Upload package for Chrome / Edge (Manifest V3, service worker, load unpacked) |
+| `../docs/drape-extension-firefox.zip` | Firefox package (Manifest V3, event page, gecko id, load via `about:debugging`); not submitted to AMO |
 | `screenshot-1280x800.png` | Store screenshot (1280×800, derived from `docs/screenshot.png`) |
 | `promo-440x280.png` | Small promo tile (440×280) |
 | `icon-128.png` | Store icon (128×128) |
@@ -63,7 +64,7 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 | `contextMenus` | Adds the two right-click actions to pick a product image. |
 | `activeTab` | Temporary access to the page where the shopper invokes the menu, limited to reading the image they picked. |
 | `scripting` | Injects the small image-reading function or the page picker into that page. |
-| `storage` | Stores the session key in `chrome.storage.session` and the shopper’s own photo in `chrome.storage.local`. |
+| `storage` | Stores the session key in session storage (`browser.storage.session` in Firefox, `chrome.storage.session` in Chromium) and the shopper’s own photo in local storage. |
 | Host permission `https://gen.pollinations.ai/*` | Sends the try-on request and reads the model catalog and price. |
 | Host permission `https://enter.pollinations.ai/*` | Device-flow sign-in with Pollinations Pay. |
 
@@ -75,7 +76,7 @@ The extension icons in the package are 16, 32, 48 and 128 px PNG files in `exten
 
 - **Data handled:** user-generated photos (the product image the shopper picks and the shopper’s own photo) and an optional free-text note. Authentication is handled by Pollinations; Drape never sees credentials.
 - **Use:** solely to generate the try-on image the shopper requests. Not sold, not used for advertising, not used for creditworthiness or lending, not transferred to third parties other than Pollinations as the image-editing processor.
-- **Storage:** the shopper’s photo in `chrome.storage.local` until removed; the session key in `chrome.storage.session`; results in memory only.
+- **Storage:** the shopper’s photo in local storage until removed; the session key in session storage; results in memory only.
 - **Certification:** the listing should declare that data is not sold, not used for purposes unrelated to the single purpose, and not used for creditworthiness.
 
 ## Submission steps (manual)

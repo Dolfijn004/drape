@@ -2,11 +2,12 @@
 
 [![Made with pollinations.ai](https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg)](https://pollinations.ai/?ref=badge)
 
-Drape is a free Chromium extension (Manifest V3) that turns a product photo on any shop page into a virtual try-on on your own photo. Right-click a product image, add one photo of yourself and an optional note, sign in with Pollinations Pay, and see the piece on you before you buy.
+Drape is a free extension (Manifest V3) for Chromium and Firefox that turns a product photo on any shop page into a virtual try-on on your own photo. Right-click a product image, add one photo of yourself and an optional note, sign in with Pollinations Pay, and see the piece on you before you buy.
 
-- **Live page, web demo and download:** <https://dolfijn004.github.io/drape/>
+- **Live page, web demo and downloads:** <https://dolfijn004.github.io/drape/>
 - **Source:** <https://github.com/Dolfijn004/drape>
-- **Extension zip:** [`docs/drape-extension.zip`](docs/drape-extension.zip) (v1.0.0, load unpacked)
+- **Chromium zip (Chrome, Edge, Brave, Arc):** [`docs/drape-extension.zip`](docs/drape-extension.zip) (v1.0.0, load unpacked)
+- **Firefox zip:** [`docs/drape-extension-firefox.zip`](docs/drape-extension-firefox.zip) (v1.0.0, manifest at zip root, load as temporary add-on)
 - **Model:** `black-forest-labs/flux.2-klein-4b` via `POST https://gen.pollinations.ai/v1/images/edits`
 - **Built for:** Pollinations community quest [#23943](https://github.com/pollinations/pollinations/issues/23943)
 
@@ -21,15 +22,26 @@ Drape is a free Chromium extension (Manifest V3) that turns a product photo on a
 
 The complete default path runs on **Quest credit**: Drape uses only a model whose live catalog entry has `paid_only: false`. Paid-only models are not used.
 
-## Install (Load unpacked)
+## Install
 
-Drape is not in a browser store yet. The zip is the complete build and matches the `extension/` folder in this repository.
+Drape is not in a browser store yet. Both zips are complete builds from the same `extension/` sources; the Firefox manifest is generated from `extension/manifest.json` plus the small `extension/manifest.firefox.json` overlay. Pick the build for your browser.
+
+### Chrome, Edge, Brave or Arc (Load unpacked)
 
 1. Download [`drape-extension.zip`](https://dolfijn004.github.io/drape/drape-extension.zip) and unzip it. You get a folder named `drape-extension` with `manifest.json` inside.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
 3. Turn on **Developer mode**.
 4. Click **Load unpacked** and choose the unzipped `drape-extension` folder. Drape opens its fitting room and is ready in the toolbar.
 5. On a shop page, right-click a product image and choose **“Try this image on with Drape”**. Add your photo, sign in with Pollinations, press **Try it on**.
+
+### Firefox
+
+1. Download [`drape-extension-firefox.zip`](https://dolfijn004.github.io/drape/drape-extension-firefox.zip) (or unzip it if you prefer a folder).
+2. Open `about:debugging#/runtime/this-firefox` in Firefox.
+3. Click **Load Temporary Add-on…** and choose the downloaded `drape-extension-firefox.zip` itself (or `manifest.json` inside the unzipped folder). Drape opens its fitting room and is ready in the toolbar.
+4. On a shop page, right-click a product image and choose **“Try this image on with Drape”**. Add your photo, sign in with Pollinations, press **Try it on**.
+
+Firefox removes a temporary add-on when it closes. Load it again after a restart. Drape is not listed on addons.mozilla.org (AMO) and has no signed XPI yet; a permanent Firefox install needs AMO signing or a Developer Edition / Nightly profile with `xpinstall.signatures.required` turned off.
 
 No build step is needed to install. To try the same flow without installing, use the [web demo](https://dolfijn004.github.io/drape/#demo).
 
@@ -38,6 +50,8 @@ No build step is needed to install. To try the same flow without installing, use
 | Part | Choice |
 | --- | --- |
 | Extension | Manifest V3, plain ES modules, no bundler, no remote code |
+| One codebase, two builds | `extension/` is shared; Chromium uses `manifest.json` (service worker), Firefox overlays `extension/manifest.firefox.json` (event page, gecko id, Firefox 128+) |
+| API access | `const api = globalThis.browser ?? globalThis.chrome` so the same promise-based calls run in both browsers |
 | Permissions | `contextMenus`, `activeTab`, `scripting`, `storage` |
 | Host access | `https://gen.pollinations.ai/*` and `https://enter.pollinations.ai/*` only |
 | CSP (extension pages) | `script-src 'self'; object-src 'self'` |
@@ -50,7 +64,7 @@ Pollinations Pay accepts only `https://` and loopback redirect URIs, so a `chrom
 
 1. The extension page calls `POST https://enter.pollinations.ai/api/device/code` and shows the short user code.
 2. **Open Pollinations** opens the approval page in a tab. You sign in, check the budget and expiry, and approve.
-3. The page polls `POST https://enter.pollinations.ai/api/device/token` until a scoped key is issued. The key lives only in `chrome.storage.session` and disappears when the browser closes.
+3. The page polls `POST https://enter.pollinations.ai/api/device/token` until a scoped key is issued. The key lives only in the browser’s session storage (`browser.storage.session` in Firefox, `chrome.storage.session` in Chromium) and disappears when the browser closes.
 
 The web demo on GitHub Pages is a regular HTTPS origin, so it uses `/authorize` with an authorization code and PKCE. The verifier, the returned code exchange and the temporary scoped key stay in that tab’s `sessionStorage`.
 
@@ -78,8 +92,8 @@ Photos are resized in the browser to at most 1024 px and re-encoded as JPEG befo
 
 ### Picking an image without reading the page
 
-- The image context menu injects a small function through `chrome.scripting.executeScript` into the current tab (`activeTab`). It finds only the image you right-clicked.
-- If the browser blocks canvas access for a cross-origin image, the service worker takes a viewport screenshot with `chrome.tabs.captureVisibleTab` (allowed by `activeTab`) and stores its rectangle; the app crops exactly that rectangle.
+- The image context menu injects a small function through `api.scripting.executeScript` into the current tab (`activeTab`). It finds only the image you right-clicked.
+- If the browser blocks canvas access for a cross-origin image, the background (service worker in Chromium, event page in Firefox) takes a viewport screenshot with `api.tabs.captureVisibleTab` (allowed by `activeTab`) and stores its rectangle; the app crops exactly that rectangle.
 - The page picker injects `picker.js`, which only overlays a crosshair on images under the pointer and returns the one you click.
 - Drape has no `<all_urls>` host access, no `tabs` permission, no cookies and no web-accessible resources.
 
@@ -100,8 +114,8 @@ Every generation and every retry is one image. If your balance or key budget is 
 - **Reads** only the image you choose. Nothing else on the page is read.
 - **Sends** the two chosen photos and your optional note to `gen.pollinations.ai` only when you press **Try it on**.
 - **Stores** in the extension:
-  - `chrome.storage.session` → `drape.token` (your scoped Pollinations key, survives tab reloads, cleared when the browser closes), `pending` (the picked product image until the app consumes it), `appTabId` (which tab shows the fitting room).
-  - `chrome.storage.local` → `drape.personPhoto` (your resized photo, so you do not upload it twice). **Remove my photo** deletes it.
+  - Session storage (`browser.storage.session` in Firefox, `chrome.storage.session` in Chromium) → `drape.token` (your scoped Pollinations key, survives tab reloads, cleared when the browser closes), `pending` (the picked product image until the app consumes it), `appTabId` (which tab shows the fitting room).
+  - Local storage (`storage.local`) → `drape.personPhoto` (your resized photo, so you do not upload it twice). **Remove my photo** deletes it.
 - **Never** writes tokens to `localStorage`. The web demo keeps its token and a temporary draft only in `sessionStorage`; the draft is removed as soon as the page restores it after sign-in.
 - **No** analytics, ads, telemetry or third parties. Pollinations is the only backend.
 
@@ -110,18 +124,19 @@ Full text: [PRIVACY.md](PRIVACY.md).
 ## Tests and checks
 
 ```sh
-npm test          # unit + packaging + manifest + README/store checks (no network)
-npm run build     # sync docs/app modules and build docs/drape-extension.zip
+npm test          # unit + packaging + manifest (Chromium + Firefox) + README/store checks (no network)
+npm run build     # sync docs/app modules; build docs/drape-extension.zip and docs/drape-extension-firefox.zip
 npm run check     # build + npm test
 npm run test:live # live Pollinations catalog, device-code and OAuth checks, $0.00 spent
 ```
 
 - `tests/pollinations.test.mjs` — request building, cost parsing, error mapping (400/401/402/403/413/422/429/5xx, network, empty image, malformed base64), retry-after, device flow (pending, slow_down, access_denied, expired, abort), OAuth PKCE, state checks, device-flow prompts, and the `fitDimensions` helper (the DOM crop helper is covered by the browser check).
-- `tests/manifest.test.mjs` — MV3 manifest, least-privilege permissions, CSP, icon sizes, no inline scripts or remote code, no secrets or keys, storage rules, zip contents, live page contents, badge, screenshot dimensions, store package.
+- `tests/manifest.test.mjs` — MV3 manifest, least-privilege permissions, CSP, icon sizes, no inline scripts or remote code, no secrets or keys, storage rules, both zip contents (Chromium service worker and Firefox event page + gecko id), the `browser`/`chrome` API shim, live page contents, badge, screenshot dimensions, store package.
 - `tests/live.test.mjs` — real requests to Pollinations with no key: model metadata, catalog listing, device-code issuance, pending device poll, OAuth authorize page, OAuth discovery. It never generates an image.
 - During development the extension was also loaded unpacked in Chromium (Playwright) and driven with mocked Pollinations endpoints: device flow dialog and polling, uploads, pending hand-off, crop fallback, generate/retry/save, 429 with retry countdown, 422 refusal and recovery, reload persistence, Remove my photo and Disconnect. The web demo was checked the same way on desktop (1600×900) and mobile (390×844) including 401/402/422/429/empty-image handling and the OAuth redirect round trip.
+- Firefox build: `addons-linter` reports **0 errors** and 1 warning (`data_collection_permissions` is required only for new AMO submissions; Drape is not submitted to AMO). The zip was installed as a temporary add-on in real Firefox ESR 153 (headless, Selenium with WebDriver BiDi): the background event page opened the app tab on install, `tabs.getCurrent`, `storage.session`/`storage.local`, the live model fetch from the extension origin, uploads and reload persistence, background-to-app pending hand-off, the device-flow dialog with cancel, and **Remove my photo** all passed (20/20 checks).
 
-**Not tested locally:** a real signed-in try-on against Pollinations because no Pollinations key or account was available, and native context-menu clicks plus `captureVisibleTab` because headless Chromium cannot grant `activeTab` through a real menu gesture. Both are manual checks listed below.
+**Not tested locally:** a real signed-in try-on against Pollinations because no Pollinations key or account was available; native context-menu clicks, the in-page picker click and `captureVisibleTab` because a real menu gesture cannot be driven in headless browsers; and Firefox's temporary add-on over a full browser restart. These are manual checks listed below.
 
 ## Store status
 
@@ -137,19 +152,19 @@ Publishing needs a developer account: the Chrome Web Store charges a one-time $5
 
 ## Manual checks for a real account
 
-1. Load the unpacked extension, click **Sign in with Pollinations**, approve on `enter.pollinations.ai/device`, choose a small budget, and confirm the chip changes to **Signed in**.
+1. Load the extension (Chromium: **Load unpacked**; Firefox: **Load Temporary Add-on…** on `about:debugging#/runtime/this-firefox`), click **Sign in with Pollinations**, approve on `enter.pollinations.ai/device`, choose a small budget, and confirm the chip changes to **Signed in**.
 2. On a shop page, right-click a product image → **Try this image on with Drape**, add your photo and press **Try it on** once. Expected spend: **$0.005**. Confirm the result appears in **The lookbook** and that **Try again** gives a different take.
 3. Optional: try the page picker from the page’s right-click menu and **Save image**.
-4. Store publication (optional): register a Chrome Web Store developer account ($5 one-time) or a Microsoft Partner Center account (free), then upload `docs/drape-extension.zip` with the copy and assets from `store/`.
+4. Store publication (optional): register a Chrome Web Store developer account ($5 one-time) or a Microsoft Partner Center account (free), then upload `docs/drape-extension.zip` with the copy and assets from `store/`. Firefox AMO submission is not prepared and not done.
 
 ## Repository layout
 
 ```text
-extension/            Load-unpacked extension (manifest.json, background.js, picker.js, app.*, lib/, icons/, fonts/)
-docs/                 GitHub Pages site: landing page, web demo, zip download, screenshot, samples, assets
+extension/            Shared extension sources (manifest.json, manifest.firefox.json, background.js, picker.js, app.*, lib/, icons/, fonts/)
+docs/                 GitHub Pages site: landing page, web demo, both zip downloads, screenshot, samples, assets
 store/                Prepared store listing, screenshot, promo tile, icon, privacy policy
 tests/                Unit, packaging and live checks (node --test)
-scripts/build.mjs     Syncs shared modules into docs/app and builds docs/drape-extension.zip
+scripts/build.mjs     Syncs shared modules into docs/app and builds docs/drape-extension.zip + docs/drape-extension-firefox.zip
 PRIVACY.md            Privacy policy
 ```
 

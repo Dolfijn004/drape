@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Drape — Try it on before you buy</title>
-  <meta name="description" content="A free Chromium extension that turns any product photo on a shop page into a virtual try-on on your own photo, powered by Pollinations image editing.">
+  <meta name="description" content="A free Chromium and Firefox extension that turns any product photo on a shop page into a virtual try-on on your own photo, powered by Pollinations image editing.">
   <meta name="theme-color" content="#f3ede2">
   <meta property="og:title" content="Drape — Try it on before you buy">
-  <meta property="og:description" content="Right-click any product photo and see it on you. A Chromium extension and web demo built on Pollinations image editing and Pollinations Pay.">
+  <meta property="og:description" content="Right-click any product photo and see it on you. A Chromium and Firefox extension and web demo built on Pollinations image editing and Pollinations Pay.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dolfijn004.github.io/drape/">
   <meta property="og:image" content="https://dolfijn004.github.io/drape/screenshot.png">
@@ -35,7 +35,7 @@
         <a href="#privacy">Privacy</a>
         <a href="https://github.com/Dolfijn004/drape" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
-      <a class="btn btn-primary btn-small header-cta" href="drape-extension.zip" download>Download .zip</a>
+      <a class="btn btn-primary btn-small header-cta" href="#install">Downloads</a>
     </div>
   </header>
 
@@ -44,13 +44,14 @@
       <div class="hero-copy">
         <p class="eyebrow">A fitting room in your browser · Manifest V3</p>
         <h1 id="hero-title">Try it on <em>before</em> you buy.</h1>
-        <p class="hero-lede">Right-click a product photo on any shop page and see it on your own photo. Drape is a free Chromium extension powered by Pollinations image editing. Sign in with Pollinations and pay from your own balance — about <strong>$0.005 per try-on</strong>, on Quest credit.</p>
+        <p class="hero-lede">Right-click a product photo on any shop page and see it on your own photo. Drape is a free extension for Chromium and Firefox, powered by Pollinations image editing. Sign in with Pollinations and pay from your own balance — about <strong>$0.005 per try-on</strong>, on Quest credit.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="drape-extension.zip" download>Download for Chromium <span class="btn-note">.zip · v1.0.0</span></a>
-          <a class="btn btn-ghost" href="#demo">Try the web demo ↓</a>
+          <a class="btn btn-primary" href="drape-extension.zip" download>Download for Chrome / Edge <span class="btn-note">.zip · v1.0.0</span></a>
+          <a class="btn btn-ghost" href="drape-extension-firefox.zip" download>Download for Firefox <span class="btn-note">.zip · v1.0.0</span></a>
         </div>
         <ul class="hero-meta" aria-label="Highlights">
-          <li>Chrome · Edge · Brave · Arc</li>
+          <li>Chrome · Edge · Brave · Arc · Firefox</li>
+          <li><a href="#demo">Try the web demo without installing</a></li>
           <li>No API key to install</li>
           <li>Pollinations is the only backend</li>
         </ul>
@@ -222,7 +223,7 @@
       <div class="section-head">
         <p class="eyebrow">How it works</p>
         <h2 id="how-title">From product page to fitting room in one click.</h2>
-        <p>Drape is a Manifest V3 Chromium extension with no backend. It asks for the smallest permissions that can do the job: <code>contextMenus</code>, <code>activeTab</code>, <code>scripting</code> and <code>storage</code>.</p>
+        <p>Drape is a Manifest V3 extension for Chromium and Firefox with no backend. It asks for the smallest permissions that can do the job: <code>contextMenus</code>, <code>activeTab</code>, <code>scripting</code> and <code>storage</code>.</p>
       </div>
       <ol class="steps">
         <li class="step-card">
@@ -269,16 +270,17 @@ Authorization: Bearer &lt;your approved key&gt;
     <section id="install" class="section wrap" aria-labelledby="install-title">
       <div class="section-head">
         <p class="eyebrow">Install</p>
-        <h2 id="install-title">Load unpacked in Chrome, Edge, Brave or Arc.</h2>
-        <p>Drape is not in a browser store yet. The download below is the complete build — the same files as the public source repository.</p>
+        <h2 id="install-title">Install in Chrome, Edge, Brave, Arc or Firefox.</h2>
+        <p>Drape is not in a browser store yet. Both downloads are complete builds from the same source code. Pick the one for your browser below.</p>
       </div>
       <div class="install-grid">
+        <div class="install-columns">
         <ol class="install-steps">
           <li>
             <span class="install-no">1</span>
             <div>
-              <h3>Download and unzip</h3>
-              <p>Get <a href="drape-extension.zip" download>drape-extension.zip</a> (v1.0.0) and unzip it. You get a folder named <code>drape-extension</code> with <code>manifest.json</code> inside.</p>
+              <h3>Chrome, Edge, Brave or Arc: download and unzip</h3>
+              <p>Get <a href="drape-extension.zip" download>drape-extension.zip</a> (v1.0.0, Chromium build) and unzip it. You get a folder named <code>drape-extension</code> with <code>manifest.json</code> inside.</p>
             </div>
           </li>
           <li>
@@ -310,18 +312,54 @@ Authorization: Bearer &lt;your approved key&gt;
             </div>
           </li>
         </ol>
+        <ol class="install-steps install-steps-firefox">
+          <li>
+            <span class="install-no">1</span>
+            <div>
+              <h3>Firefox: download</h3>
+              <p>Get <a href="drape-extension-firefox.zip" download>drape-extension-firefox.zip</a> (v1.0.0, Firefox build). You can load the zip directly; no need to unzip it.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">2</span>
+            <div>
+              <h3>Open Firefox’s add-on debugging page</h3>
+              <p>Type <code>about:debugging#/runtime/this-firefox</code> in the address bar and press Enter.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">3</span>
+            <div>
+              <h3>Click “Load Temporary Add-on…”</h3>
+              <p>Choose the downloaded <code>drape-extension-firefox.zip</code> (or <code>manifest.json</code> if you unzipped it). Drape is now in your toolbar and its fitting room opens. A temporary add-on stays until Firefox closes; load it again after a restart.</p>
+            </div>
+          </li>
+          <li>
+            <span class="install-no">4</span>
+            <div>
+              <h3>Try something on</h3>
+              <p>The same right-click menu works in Firefox: open a shop page and right-click a product image → <strong>“Try this image on with Drape”</strong>, or use the page picker or upload. Add your photo, sign in with Pollinations, and press Try it on.</p>
+            </div>
+          </li>
+        </ol>
+        <p class="fine">A temporary add-on stays until Firefox closes. A permanent install needs an add-on signed through addons.mozilla.org (or a Developer Edition / Nightly profile with signature checks off); Drape is not submitted there yet.</p>
+        </div>
         <aside class="install-card">
-          <p class="eyebrow">The download</p>
-          <h3>drape-extension.zip <span class="version">v1.0.0</span></h3>
+          <p class="eyebrow">The downloads</p>
+          <h3>Chrome / Edge <span class="version">v1.0.0</span></h3>
+          <p class="fine">drape-extension.zip · Manifest V3 · Chrome 112+ (service worker)</p>
+          <a class="btn btn-primary btn-wide" href="drape-extension.zip" download>Download for Chrome &amp; Edge</a>
+          <h3 class="install-card-sub">Firefox <span class="version">v1.0.0</span></h3>
+          <p class="fine">drape-extension-firefox.zip · Manifest V3 · Firefox 128+ (event page, installs straight from the zip)</p>
+          <a class="btn btn-primary btn-wide" href="drape-extension-firefox.zip" download>Download for Firefox</a>
           <ul class="file-list">
-            <li><span>Manifest</span><span>V3 · Chrome 112+</span></li>
+            <li><span>Manifest</span><span>V3 · Chrome 112+ / Firefox 128+</span></li>
             <li><span>Permissions</span><span>contextMenus · activeTab · scripting · storage</span></li>
             <li><span>Host access</span><span>gen.pollinations.ai · enter.pollinations.ai</span></li>
             <li><span>Backend</span><span>Pollinations only</span></li>
             <li><span>Price</span><span id="landing-cost">$0.005</span> per try-on</li>
           </ul>
-          <a class="btn btn-primary btn-wide" href="drape-extension.zip" download>Download drape-extension.zip</a>
-          <p class="fine">No API key or Pollinations account is needed to install. You sign in when you are ready to try something on. Updates: replace the folder, then press Reload on the extensions page.</p>
+          <p class="fine">No API key or Pollinations account is needed to install. You sign in when you are ready to try something on. Updates: replace the folder, then press Reload on the extensions page (Chromium) or load the temporary add-on again (Firefox).</p>
         </aside>
       </div>
     </section>
@@ -340,7 +378,7 @@ Authorization: Bearer &lt;your approved key&gt;
           <ol class="mini-steps">
             <li>Press <strong>Sign in with Pollinations</strong>. Drape requests a device code from <code>enter.pollinations.ai/api/device/code</code>.</li>
             <li>Open the approval page, check the budget and expiry, and approve. Sign in with GitHub if asked.</li>
-            <li>The extension tab polls <code>/api/device/token</code> and receives a scoped key. It lives only in <code>chrome.storage.session</code> and disappears when the browser closes.</li>
+            <li>The extension tab polls <code>/api/device/token</code> and receives a scoped key. It lives only in the browser’s session storage (<code>browser.storage.session</code> in Firefox, <code>chrome.storage.session</code> in Chromium) and disappears when the browser closes.</li>
           </ol>
           <p class="fine">Revoke the key any time at <a href="https://enter.pollinations.ai/keys" target="_blank" rel="noopener">enter.pollinations.ai/keys</a>.</p>
         </article>
@@ -403,7 +441,7 @@ Authorization: Bearer &lt;your approved key&gt;
           </details>
           <details>
             <summary>Why is it not in a browser store yet?</summary>
-            <p>Store publishing needs a developer account: the Chrome Web Store charges a one-time $5 registration fee and Microsoft Edge Add-ons is free but still needs a Partner Center account and certification. The listing copy, promo assets and zip are prepared in the repository’s <code>store/</code> folder; publication is a manual step.</p>
+            <p>Store publishing needs a developer account: the Chrome Web Store charges a one-time $5 registration fee and Microsoft Edge Add-ons is free but still needs a Partner Center account and certification. Firefox can load the build as a temporary add-on today; Drape is not listed on addons.mozilla.org yet. The listing copy, promo assets and both zips are prepared in the repository; publication is a manual step.</p>
           </details>
           <details>
             <summary>What if a shop blocks the image picker or the image cannot be copied?</summary>
@@ -437,7 +475,8 @@ Authorization: Bearer &lt;your approved key&gt;
           <p class="footer-head">Drape</p>
           <a href="#demo">Live demo</a>
           <a href="#install">Install</a>
-          <a href="drape-extension.zip" download>Download .zip</a>
+          <a href="drape-extension.zip" download>Download for Chrome / Edge (.zip)</a>
+          <a href="drape-extension-firefox.zip" download>Download for Firefox (.zip)</a>
           <a href="https://github.com/Dolfijn004/drape" target="_blank" rel="noopener">Source on GitHub</a>
         </div>
         <div>

@@ -1,8 +1,12 @@
 // Drape — extension app page.
 // Flow: pick/upload a product photo and your photo, sign in with Pollinations
 // Pay device flow, send one image-edit request, show/retry/save the result.
-// The scoped key lives only in chrome.storage.session. Photos never leave the
+// The scoped key lives only in session storage. Photos never leave the
 // browser until you press "Try it on".
+
+// Firefox exposes promise-based `browser`; Chromium only has `chrome` (also
+// promise-based for the MV3 APIs used here).
+const api = globalThis.browser ?? globalThis.chrome;
 
 import {
     DEFAULT_COST_USD,
@@ -19,8 +23,8 @@ import { cropViewportShot, fileToDataUrl, urlToDataUrl } from "./lib/images.js";
 const $ = (id) => document.getElementById(id);
 
 const STORE = {
-    token: "drape.token", // chrome.storage.session only
-    person: "drape.personPhoto", // chrome.storage.local, cleared on demand
+    token: "drape.token", // api.storage.session only
+    person: "drape.personPhoto", // api.storage.local, cleared on demand
     appTab: "appTabId",
     pending: "pending",
 };
@@ -49,8 +53,8 @@ function signedIn() {
 }
 
 function openExternal(url) {
-    if (typeof chrome !== "undefined" && chrome.tabs?.create) {
-        chrome.tabs
+    if (api.tabs?.create) {
+        api.tabs
             .create({ url })
             .catch(() => window.open(url, "_blank", "noopener"));
     } else {
@@ -243,7 +247,7 @@ function render() {
 /* ------------------------------- storage -------------------------------- */
 
 async function restoreToken() {
-    const stored = (await chrome.storage.session.get(STORE.token))[STORE.token];
+    const stored = (await api.storage.session.get(STORE.token))[STORE.token];
     if (
         stored &&
         typeof stored.token === "string" &&
@@ -252,14 +256,14 @@ async function restoreToken() {
         state.token = stored.token;
         state.tokenExpiresAt = Number(stored.expiresAt);
     } else if (stored) {
-        await chrome.storage.session.remove(STORE.token);
+        await api.storage.session.remove(STORE.token);
     }
 }
 
 async function saveToken(token, expiresIn) {
     state.token = token;
     state.tokenExpiresAt = Date.now() + (Number(expiresIn) || 604800) * 1000;
-    await chrome.storage.session.set({
+    await api.storage.session.set({
         [STORE.token]: { token, expiresAt: state.tokenExpiresAt },
     });
 }
@@ -267,11 +271,11 @@ async function saveToken(token, expiresIn) {
 async function clearToken() {
     state.token = null;
     state.tokenExpiresAt = 0;
-    await chrome.storage.session.remove(STORE.token);
+    await api.storage.session.remove(STORE.token);
 }
 
 async function restorePerson() {
-    const stored = await chrome.storage.local.get(STORE.person);
+    const stored = await api.storage.local.get(STORE.person);
     const value = stored[STORE.person];
     if (typeof value === "string" && value.startsWith("data:image/")) {
         state.person = value;
@@ -286,9 +290,9 @@ async function applyPending(pending) {
     state.lastPendingId = pending.id || null;
     // A newer pick wins if two arrive while the first is still decoding.
     const seq = (state.pendingSeq = (state.pendingSeq || 0) + 1);
-    const stored = await chrome.storage.session.get(STORE.pending);
+    const stored = await api.storage.session.get(STORE.pending);
     if (stored[STORE.pending]) {
-        await chrome.storage.session.remove(STORE.pending);
+        await api.storage.session.remove(STORE.pending);
     }
     try {
         if (pending.kind === "notice" && pending.message) {
@@ -328,7 +332,7 @@ async function applyPending(pending) {
 }
 
 async function consumePending() {
-    const stored = await chrome.storage.session.get(STORE.pending);
+    const stored = await api.storage.session.get(STORE.pending);
     if (stored[STORE.pending]) await applyPending(stored[STORE.pending]);
 }
 
@@ -358,7 +362,7 @@ async function onFileChosen(kind, event) {
             state.product = dataUrl;
         } else {
             state.person = dataUrl;
-            await chrome.storage.local.set({ [STORE.person]: dataUrl });
+            await api.storage.local.set({ [STORE.person]: dataUrl });
         }
         clearError();
         render();
@@ -512,7 +516,7 @@ function bindEvents() {
     );
     $("person-remove-btn").addEventListener("click", async () => {
         state.person = null;
-        await chrome.storage.local.remove(STORE.person);
+        await api.storage.local.remove(STORE.person);
         render();
     });
     $("wish-input").addEventListener("input", (event) => {
@@ -546,9 +550,9 @@ function bindEvents() {
 
 async function init() {
     try {
-        const tab = await chrome.tabs.getCurrent();
+        const tab = await api.tabs.getCurrent();
         if (tab && typeof tab.id === "number") {
-            await chrome.storage.session.set({ [STORE.appTab]: tab.id });
+            await api.storage.session.set({ [STORE.appTab]: tab.id });
         }
     } catch {
         // Tab id is only used to focus an existing app tab.
@@ -559,7 +563,7 @@ async function init() {
     render();
     loadModelInfo().catch(() => {});
     await consumePending();
-    chrome.storage.onChanged.addListener(onStorageChanged);
+    api.storage.onChanged.addListener(onStorageChanged);
 }
 
 init();
