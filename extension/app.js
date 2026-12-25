@@ -451,7 +451,6 @@ async function generateTryOn() {
     if (!state.product || !state.person) return;
     clearError();
     state.busy = true;
-    state.result = null;
     render();
     try {
         const result = await requestTryOn({
